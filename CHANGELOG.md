@@ -7,6 +7,7 @@
 
 ## Unreleased
 
+- Add symmetric and asymmetric mirror quantum LDPC codes through the Oscar extension.
 - **(breaking)** `parity_checks` and `parity_matrix` for concatenated CSS codes now list all X checks before all Z checks to match CSS decoders. Reorder stored syndromes and measurement records that use the previous block order.
 - **(fix)** Embed the supplied group elements when constructing a `LiftedCode`.
 - **(fix)** Serialize calls to mutable LDPC decoder backends.
