@@ -8,6 +8,7 @@
 ## Unreleased
 
 - **(fix)** Embed the supplied group elements when constructing a `LiftedCode`.
+- **(fix)** Serialize calls to mutable LDPC decoder backends.
 - Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
