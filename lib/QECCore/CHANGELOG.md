@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve exact column weights when repairing empty rows in random Tillich-Zémor codes.
+- Construct default Goppa support sets in the polynomial's existing base field.
 - Require Julia 1.10 or later.
 
 ## v0.1.5 - 2026-12-29
