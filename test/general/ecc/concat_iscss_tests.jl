@@ -1,4 +1,4 @@
-@testitem "Concatenated CSS parity matrices" tags=[:ecc, :ecc_base] begin
+@testset "Concatenated CSS parity matrices" begin
     using QuantumClifford.ECC: Concat, CSS, Shor9, Steane7, Toric,
         code_n, iscss, parity_matrix, parity_matrix_x, parity_matrix_z
 
