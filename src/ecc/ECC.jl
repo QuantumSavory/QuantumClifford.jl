@@ -4,18 +4,23 @@ using QECCore
 import QECCore: code_n, code_s, code_k, rate, distance, parity_matrix_x, parity_matrix_z, parity_matrix,
     metacheck_matrix_x, metacheck_matrix_z, metacheck_matrix, hgp, generator_polynomial, hasmetachecks,
     AbstractPolynomialCode
-using QuantumClifford: QuantumClifford, AbstractOperation, AbstractStabilizer,
-    AbstractTwoQubitOperator, Stabilizer, PauliOperator,
+using QuantumClifford: QuantumClifford, AbstractOperation, AbstractCliffordOperator,
+    AbstractTwoQubitOperator, AbstractStabilizer,
+    Stabilizer, PauliOperator, CliffordOperator,
     random_brickwork_clifford_circuit, random_all_to_all_clifford_circuit,
     canonicalize!, canonicalize_gott!,
     logicalxview, logicalzview, stabilizerview, destabilizerview, tab, phases,
-    sCNOT, sSWAP, sHadamard, sPhase, sInvPhase,
+    sCNOT, sSWAP, sHadamard, sPhase, sInvPhase, sSQRTX, sCXYZ, sCZYX,
     sZCX, sZCY, sZCZ, sXCX, sXCY, sXCZ, sYCX, sYCY, sYCZ, sZ, sX, sY, sMRZ, sMRX,
     single_x, single_y, single_z, random_pauli!, PauliError,
-    apply!, comm, comm!, stab_to_gf2, embed, @S_str, affectedqubits, affectedbits,
-    pftrajectories, measurements, mctrajectories
-import QuantumClifford: Stabilizer, MixedDestabilizer, nqubits
+    comm, comm!, stab_to_gf2, embed, @S_str, affectedqubits, affectedbits,
+    pftrajectories, measurements, mctrajectories, mul_left!, zero!
+import QuantumClifford: Stabilizer, MixedDestabilizer, nqubits, apply!
 
+using GraphCombinations: ColoredGraph, restrict_to,
+    automorphism_group as graph_automorphism_group,
+    generators as graph_generators,
+    group_order as graph_group_order
 using Combinatorics: combinations
 using LinearAlgebra: LinearAlgebra, I, rank, tr
 using Nemo: ZZ, residue_ring, matrix, finite_field, GF, minpoly, coeff, lcm, FqPolyRingElem, FqFieldElem, is_zero, degree, defining_polynomial, is_irreducible, echelon_form
@@ -50,7 +55,14 @@ export parity_checks, parity_matrix_x, parity_matrix_z, iscss,
     CommutationCheckECCSetup, NaiveSyndromeECCSetup, ShorSyndromeECCSetup,
     TableDecoder, CSSTableDecoder,
     BeliefPropDecoder, BitFlipDecoder,
-    PyBeliefPropDecoder, PyBeliefPropOSDecoder, PyMatchingDecoder, TesseractDecoder, DecoderCorrectionGate
+    PyBeliefPropDecoder, PyBeliefPropOSDecoder, PyMatchingDecoder, TesseractDecoder, DecoderCorrectionGate,
+    CodeAutomorphism, CodeAutomorphismGroup, LogicalCliffordSubgroup,
+    code_automorphisms, logical_clifford_subgroup, find_automorphism,
+    physical_circuit, logical_action
+
+public qubit_permutation, pauli_correction,
+    group_order, generators, logical_basis,
+    is_exact_code_group, istruncated, AutomorphismNotFoundError
 
 """
     parity_checks
@@ -413,6 +425,7 @@ function isdegenerate(H::Stabilizer, d::Int=1)
 end
 
 include("circuits.jl")
+include("automorphisms.jl")
 include("decoder_pipeline.jl")
 
 include("codes/util.jl")
