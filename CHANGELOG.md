@@ -7,6 +7,7 @@
 
 ## Unreleased
 
+- Support Nemo 0.57 and 0.58 in QuantumClifford and QECCore, and Hecke 0.41 in QuantumClifford.
 - Raise minimum dependency versions to fix tensor product arity and dependency warnings on Julia 1.12.
 - Correct manual examples for random Pauli operators and subsystem permutation.
 
