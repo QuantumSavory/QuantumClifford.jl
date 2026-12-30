@@ -1,5 +1,9 @@
 # News
 
+## Unreleased
+
+- Require Julia 1.10 or later.
+
 ## v0.1.5 - 2026-12-29
 
 - Support Nemo 0.57 and 0.58.

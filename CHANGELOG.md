@@ -5,6 +5,10 @@
 
 # News
 
+## Unreleased
+
+- [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
+
 ## v0.11.9 - 2026-12-29
 
 - Support Nemo 0.57 and 0.58 in QuantumClifford and QECCore, and Hecke 0.41 in QuantumClifford.
