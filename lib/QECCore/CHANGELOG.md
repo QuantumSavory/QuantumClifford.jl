@@ -1,5 +1,13 @@
 # News
 
+## Unreleased
+
+- Require Julia 1.10 or later.
+
+## v0.1.5 - 2026-12-29
+
+- Support Nemo 0.57 and 0.58.
+
 ## v0.1.4 - 2026-08-23
 
 - Add `BCH`, moved from `QuantumClifford.ECC`, with generator-polynomial and parity-matrix methods provided by the Nemo extension.

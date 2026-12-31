@@ -1,4 +1,4 @@
-@testitem "ECC code automorphisms and logical Clifford gates" tags=[:ecc] begin
+@testitem "ECC code automorphisms and logical Clifford gates" tags=[:ecc, :ecc_bespoke_checks] begin
     using QuantumClifford
     using QuantumClifford: AbstractOperation, SparseGate
     using QuantumClifford.ECC
