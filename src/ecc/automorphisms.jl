@@ -35,10 +35,11 @@ struct DefaultAutomorphismBasis end
 """
     CodeAutomorphism
 
-A fault-tolerant physical automorphism of a stabilizer code together with its Pauli phase
-correction and exact `k`-qubit logical [`CliffordOperator`](@ref) action. Inspect via
-[`physical_circuit`](@ref), [`logical_action`](@ref), [`qubit_permutation`](@ref),
-[`pauli_correction`](@ref), [`code_n`](@ref), [`code_k`](@ref), and [`nqubits`](@ref), or
+A fault-tolerant physical automorphism of a stabilizer code.
+
+Stores the Pauli phase correction and the exact `k`-qubit logical [`CliffordOperator`](@ref)
+action. Inspect via [`physical_circuit`](@ref), [`logical_action`](@ref),
+[`qubit_permutation`](@ref), [`pauli_correction`](@ref), [`code_n`](@ref), [`code_k`](@ref), and [`nqubits`](@ref), or
 apply directly with [`apply!`](@ref) or `aut * state`.
 """
 struct CodeAutomorphism{P<:PauliOperator,C<:CliffordOperator}
@@ -80,9 +81,10 @@ end
 """
     CodeAutomorphismGroup
 
-Physical automorphism group of a stabilizer code under a chosen gate family and graph
-reduction, computed via `GraphCombinations.jl`. Inspect via [`group_order`](@ref),
-[`generators`](@ref), [`logical_basis`](@ref), [`is_exact_code_group`](@ref),
+Physical automorphism group of a stabilizer code.
+
+Computed via `GraphCombinations.jl` for a chosen gate family and graph reduction. Inspect via
+[`group_order`](@ref), [`generators`](@ref), [`logical_basis`](@ref), [`is_exact_code_group`](@ref),
 [`code_n`](@ref), [`code_k`](@ref), and [`nqubits`](@ref).
 """
 struct CodeAutomorphismGroup{MD<:MixedDestabilizer,P<:PauliOperator,C<:CliffordOperator}
@@ -112,9 +114,10 @@ end
 """
     LogicalCliffordSubgroup
 
-Subgroup of logical Clifford operators (modulo logical Paulis) realized by a
-[`CodeAutomorphismGroup`](@ref), supporting membership tests (`target in L`) and depth-1
-synthesis via [`find_automorphism`](@ref).
+Subgroup of logical Clifford operators (modulo logical Paulis) of a code.
+
+Realized by a [`CodeAutomorphismGroup`](@ref), supporting membership tests (`target in L`)
+and depth-1 synthesis via [`find_automorphism`](@ref).
 """
 struct LogicalCliffordSubgroup{MD<:MixedDestabilizer,P<:PauliOperator,C<:CliffordOperator}
     automorphism_group::CodeAutomorphismGroup{MD,P,C}
@@ -173,7 +176,11 @@ code_n(L::LogicalCliffordSubgroup)::Int = L.automorphism_group.n
 code_k(L::LogicalCliffordSubgroup)::Int = L.automorphism_group.k
 nqubits(L::LogicalCliffordSubgroup)::Int = L.automorphism_group.n
 
-"""Return a fresh executable depth-1 physical circuit implementing `aut`."""
+"""
+    physical_circuit(aut::CodeAutomorphism)
+
+Return a fresh executable depth-1 physical circuit implementing `aut`.
+"""
 function physical_circuit(aut::CodeAutomorphism)::Vector{AbstractOperation}
     circ = AbstractOperation[]
     foreach_local_and_swap(g -> push!(circ, g), aut.qubit_perm, aut.local_cliffords)
@@ -181,32 +188,68 @@ function physical_circuit(aut::CodeAutomorphism)::Vector{AbstractOperation}
     return circ
 end
 
-"""Return a copy of the exact `k`-qubit logical [`CliffordOperator`](@ref) of `aut`."""
+"""
+    logical_action(aut::CodeAutomorphism)
+
+Return a copy of the exact `k`-qubit logical [`CliffordOperator`](@ref) of `aut`.
+"""
 logical_action(aut::CodeAutomorphism) = copy(aut.logical_action)
 
-"""Return a copy of the physical qubit permutation `σ` of `aut` (qubit `i -> σ[i]`)."""
+"""
+    qubit_permutation(aut::CodeAutomorphism)
+
+Return a copy of the physical qubit permutation `σ` of `aut` (qubit `i -> σ[i]`).
+"""
 qubit_permutation(aut::CodeAutomorphism)::Vector{Int} = copy(aut.qubit_perm)
 
-"""Return a copy of the post-automorphism physical Pauli phase correction of `aut`."""
+"""
+    pauli_correction(aut::CodeAutomorphism)
+
+Return a copy of the post-automorphism physical Pauli phase correction of `aut`.
+"""
 pauli_correction(aut::CodeAutomorphism) = copy(aut.pauli_correction)
 
-"""Return the exact order of `G::CodeAutomorphismGroup` or `L::LogicalCliffordSubgroup`."""
+"""
+    group_order(G::CodeAutomorphismGroup)
+    group_order(L::LogicalCliffordSubgroup)
+
+Return the exact order of `G::CodeAutomorphismGroup` or `L::LogicalCliffordSubgroup`.
+"""
 group_order(G::CodeAutomorphismGroup)::BigInt = G.order
 group_order(L::LogicalCliffordSubgroup)::Int = L.order
 
-"""Return fresh copies of the generators of `G` or non-trivial logical generators of `L`."""
+"""
+    generators(G::CodeAutomorphismGroup)
+    generators(L::LogicalCliffordSubgroup)
+
+Return fresh copies of the generators of `G` or non-trivial logical generators of `L`.
+"""
 generators(G::CodeAutomorphismGroup) = copy(G.generators)
 generators(L::LogicalCliffordSubgroup) = [copy(op) for op in L.logical_generators]
 
-"""Return a copy of the canonical `MixedDestabilizer` logical basis of `G` or `L`."""
+"""
+    logical_basis(G::CodeAutomorphismGroup)
+    logical_basis(L::LogicalCliffordSubgroup)
+
+Return a copy of the canonical `MixedDestabilizer` logical basis of `G` or `L`.
+"""
 logical_basis(G::CodeAutomorphismGroup) = copy(G.basis)
 logical_basis(L::LogicalCliffordSubgroup) = copy(L.automorphism_group.basis)
 
-"""Return `true` when computed via the exact basis-independent `:codeword` graph reduction."""
+"""
+    is_exact_code_group(G::CodeAutomorphismGroup)
+    is_exact_code_group(L::LogicalCliffordSubgroup)
+
+Return `true` when computed via the exact basis-independent `:codeword` graph reduction.
+"""
 is_exact_code_group(G::CodeAutomorphismGroup)::Bool = G.exact_code_group
 is_exact_code_group(L::LogicalCliffordSubgroup)::Bool = L.automorphism_group.exact_code_group
 
-"""Return `true` if logical subgroup enumeration stopped at `max_group_size`."""
+"""
+    istruncated(L::LogicalCliffordSubgroup)
+
+Return `true` if logical subgroup enumeration stopped at `max_group_size`.
+"""
 istruncated(L::LogicalCliffordSubgroup)::Bool = L.truncated
 
 function apply!(state::AbstractStabilizer, aut::CodeAutomorphism; phases::Bool=true)
@@ -656,9 +699,10 @@ end
 """
     code_automorphisms(code; gate_set=:swap_clifford, method=:auto, basis=...) -> CodeAutomorphismGroup
 
-Compute the physical automorphism group of a stabilizer code (`AbstractQECC`, `Stabilizer`,
-or `MixedDestabilizer`) under `gate_set`, implementing Algorithms 1 and 2 of
-[sayginel2024fault](@cite) via `GraphCombinations.jl`.
+Compute the physical automorphism group of a stabilizer code.
+
+The `code` is an `AbstractQECC`, `Stabilizer`, or `MixedDestabilizer`. Implements Algorithms 1
+and 2 of [sayginel2024fault](@cite) for `gate_set` via `GraphCombinations.jl`.
 
 # Keyword Arguments
 - `gate_set::Symbol = :swap_clifford`: `:swap`, `:swap_hadamard`, `:swap_clifford`,
@@ -763,9 +807,10 @@ end
     logical_clifford_subgroup(aut_group::CodeAutomorphismGroup; max_group_size=100_000) -> LogicalCliffordSubgroup
     logical_clifford_subgroup(code; gate_set=:swap_clifford, method=:auto, basis=..., max_group_size=100_000)
 
-Enumerate the subgroup of logical Clifford operators (modulo logical Paulis) realized by
-`aut_group` (or `code`) via BFS on packed `2k × 2k` binary symplectic matrices, recording a
-shortest generator word for each reachable logical action.
+Enumerate the logical Clifford operators (modulo logical Paulis) realized by a code.
+
+Runs a BFS over the generators of `aut_group` (or of `code`) on packed `2k × 2k` binary
+symplectic matrices, recording a shortest generator word for each reachable logical action.
 
 # Examples
 ```jldoctest
@@ -868,9 +913,10 @@ end
 """
     in(target, sub::LogicalCliffordSubgroup) -> Bool
 
-Return `true` if `target` (`CliffordOperator`, symbolic Clifford gate, or vector of Clifford
-gates) belongs to `sub` modulo logical Paulis. If [`istruncated`](@ref)`(sub)` is `true`,
-`true` is exact while `false` means `target` was not reached within `max_group_size`.
+Return `true` if `target` belongs to `sub` modulo logical Paulis.
+
+The `target` is a `CliffordOperator`, symbolic Clifford gate, or vector of Clifford gates.
+If [`istruncated`](@ref)`(sub)` is `true`, `true` is exact while `false` means `target` was not reached within `max_group_size`.
 """
 function Base.in(target::AutomorphismTarget, sub::LogicalCliffordSubgroup)::Bool
     k = sub.automorphism_group.k
@@ -881,10 +927,11 @@ end
 """
     find_automorphism(sub::LogicalCliffordSubgroup, target; match_phases=true) -> CodeAutomorphism
 
-Algorithm 3 of [sayginel2024fault](@cite): synthesize a single depth-1 fault-tolerant
-[`CodeAutomorphism`](@ref) in `sub` realizing `target` (`CliffordOperator`, symbolic gate,
-or gate vector). With `match_phases=true` (default), logical Pauli sign adjustments are
-folded into [`pauli_correction`](@ref) so [`logical_action`](@ref)`(aut) == target`; with
+Synthesize a depth-1 fault-tolerant [`CodeAutomorphism`](@ref) realizing `target`.
+
+Implements Algorithm 3 of [sayginel2024fault](@cite), where `target` is a `CliffordOperator`,
+symbolic gate, or gate vector. With `match_phases=true` (default), logical Pauli sign
+adjustments are folded into [`pauli_correction`](@ref) so [`logical_action`](@ref)`(aut) == target`; with
 `match_phases=false`, [`logical_action`](@ref)`(aut)` reports the exact realized phases.
 
 Throws [`AutomorphismNotFoundError`](@ref) if `target` is absent, or `DimensionMismatch` if
