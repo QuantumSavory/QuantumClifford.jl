@@ -55,11 +55,15 @@ end
 using Pkg
 CUDA_flag && Pkg.add("CUDA")
 ROCm_flag && Pkg.add("AMDGPU")
-OpenCL_flag && Pkg.add(["pocl_jll", "OpenCL"])
 if any((CUDA_flag, ROCm_flag, OpenCL_flag))
-    Pkg.add(
+    gpu_deps = Pkg.PackageSpec.(
         ["Adapt", "Atomix", "GPUArraysCore", "GPUArrays", "KernelAbstractions"]
     )
+    if OpenCL_flag
+        # OpenCL 0.9 selects an OpenCL_jll without the drivers registry needed by pocl_jll.
+        push!(gpu_deps, Pkg.PackageSpec("pocl_jll"), Pkg.PackageSpec(name="OpenCL", version="0.10"))
+    end
+    Pkg.add(gpu_deps)
 end
 !JET_flag && Oscar_flag && Pkg.add("Oscar")
 !JET_flag && Tesseract_flag && Pkg.add("PyTesseractDecoder")
