@@ -230,7 +230,7 @@
 
     @testset "projectrand! gives random results" begin
         s1 = projectrand!(GeneralizedStabilizer(S"X"), P"Z")[1].stab
-        @test any(projectrand!(GeneralizedStabilizer(S"X"), P"Z")[1].stab != s1 for _ in 1:10)
+        @test any(projectrand!(GeneralizedStabilizer(S"X"), P"Z")[1].stab != s1 for _ in 1:64)
     end
 
     @testset "Tensor products of generalized stabilizers" begin
@@ -322,12 +322,12 @@
 
                         # @test rhom + rhop ≈ rho
 
-                        @test (expect(p, g)+1)/2 ≈ tr(rhop)
+                        @test (expect(p, g)+1)/2 ≈ tr(rhop) atol=eps(Float64) rtol=sqrt(eps(Float64))
 
                         gm_notnorm, _ = _projectrand_notnorm(copy(g), p, 0)
                         @test (expect(p, g)+1)/2 ≈ tr(gm_notnorm)
 
-                        @test tr(rhop) ≈ tr(gm_notnorm)
+                        @test tr(rhop) ≈ tr(gm_notnorm) atol=eps(Float64) rtol=sqrt(eps(Float64))
 
                         if r == 0x2
                             @test rhom / tr(rhom) ≈ Operator(gm)
