@@ -4,7 +4,7 @@ versioninfo(; verbose=true)
 using ParallelTestRunner
 using Pkg
 
-const WORKER_FLAGS = ["--threads=2"]
+const WORKER_FLAGS = ["--threads=$(Threads.nthreads())"]
 
 const TEST_PROJECTS = Dict(
     "oscar" => normpath(joinpath(@__DIR__, "projects", "oscar")),

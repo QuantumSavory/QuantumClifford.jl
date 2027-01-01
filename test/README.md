@@ -11,7 +11,7 @@ The standard selectors are:
 - `KernelAbstractions/ROCm`
 - `KernelAbstractions/OpenCL`
 
-Instantiate the root workspace first so that the tests use the local QECCore. The runner prepares the standalone projects required by the selected tests. CI uses two Julia threads per process.
+Instantiate the root workspace first so that the tests use the local QECCore. The runner prepares the standalone projects required by the selected tests. Workers inherit the parent Julia thread count. CI uses two threads per process.
 
 ```sh
 export JULIA_NUM_THREADS=2
