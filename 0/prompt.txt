@@ -1,0 +1,1 @@
+By the way, is the precompilation at the start of tests multithreaded?
