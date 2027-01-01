@@ -1,4 +1,4 @@
-@testitem "Tensor product arity" begin
+@testset "Tensor product arity" begin
     using QuantumClifford
     using QuantumClifford: GeneralizedStabilizer
     using QuantumInterface: tensor
