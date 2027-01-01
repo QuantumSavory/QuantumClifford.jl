@@ -50,7 +50,8 @@
 
                 split_H = parity_checks(CSS(Hx, Hz))
                 @test QuantumClifford.stab_looks_good(split_H, remove_redundant_rows=true)
-                @test canonical_H == canonicalize!(split_H)
+                # CSS decoders consume the syndrome in X-check then Z-check order.
+                @test stab_to_gf2(H) == stab_to_gf2(split_H)
             end
         end
     end
