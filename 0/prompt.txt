@@ -1,0 +1,32 @@
+You are already in your assigned worktree /home/stefan/.codex/worktrees/qc406-01a2d3ad/QuantumClifford.jl at the contributor's original PR head. Use this worktree directly. The parent session has attached the worktree and handles the independent review and cross-version research. You own implementation, commits, Entire checks, and push. Keep the draft. Please run the requested Julia root instantiation and focused tests and broader general/ecc with --jobs=1 in this worktree. Use /tmp/qc406-01a2d3ad.GbZAV8y4 for logs (include the test names and results) and check /tmp/qc406-01a2d3ad.GbZAV8y4/review if present before finishing for any review feedback. Avoid launching other nested Codex sessions. If blocked, report the specific problem. The user's verbatim task follows.
+
+# Finish the Hecke and Oscar example in draft PR #406
+
+Review and finish [draft PR #406](https://github.com/QuantumSavory/QuantumClifford.jl/pull/406). Read the [maintainer’s requested example](https://github.com/QuantumSavory/QuantumClifford.jl/pull/406#discussion_r2159926855) and subsequent discussion. Check #511 for noncommutative support and #813 for raw group elements. Keep the draft status for maintainer review.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Preserve the contributor’s work and attribution. Integrate the current PR with master locally and check its diff against the original. Update the existing PR when authorized and writable, rechecking its head before pushing. Avoid rewriting a contributor’s history. If the branch is unavailable, follow the workspace guide for a linked successor.
+
+Teach one cited construction through Hecke’s small-group database and the equivalent explicit presentation in Oscar. Use the existing `lin2024quantum` citation. Put instructions in the appropriate `two_block_group_algebra_code` docstring in `ext/QuantumCliffordHeckeExt/lifted_product.jl` and link to Oscar’s `twobga_from_fp_group` documentation. Explain why the group ID alone does not determine the generators used in a code.
+
+Check the proposed [[72,8,9]] example against Lin and Pryadko’s Table I. Verify group order, exact generator orders 4 and 9, and `s^-1*r*s == r^-1` with the correct generator assignment. Test `Hecke.small_group(36, 1; DB=Hecke.DefaultSmallGroupDB())` in fresh processes with and without Oscar. Inspect actual dispatch across supported versions. Compare X and Z parity checks under an explicit consistent group-basis correspondence. Verify dimensions and CSS commutation. If this example fails, explain why and use a verified representative.
+
+Migrate relevant tests to discovered `*_tests.jl` files. Use the singular API. Keep Hecke-only execution working. Use an existing gated Oscar file or register a new Oscar-only file in `OSCAR_ONLY_TESTS` in `test/runtests.jl`. Avoid copying long solver runs or leaving stale references. Run the new tests and the checks below on a supported Oscar host. Report how each review concern was resolved.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/liftedcode_tests general/oscar/doctests_tests
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Your thread owns this example and its doctests. Retain draft status. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
