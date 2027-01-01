@@ -16,6 +16,30 @@
         @test circuit == original
     end
 
+    @testset "Measure and reset" begin
+        flip = PauliNoise(1.0, 0.0, 0.0)
+
+        function readout(model)
+            circuit = noisify([sMRZ(1, 1)], model)
+            register, _ = mctrajectory!(one(Register, 1, 2), circuit)
+            apply!(register, sMZ(1, 2)) # Probe the reset state without adding measurement noise.
+            measurements(register)
+        end
+
+        @test readout(CircuitNoise()) == [false, false]
+        @test readout(CircuitNoise(measurement=flip)) == [true, false]
+        @test readout(CircuitNoise(reset=flip)) == [false, true]
+        @test readout(flip) == [true, true]
+
+        # The combined operation occupies one timestep, in parallel with the Hadamard.
+        phase = PauliNoise(0.0, 0.0, 1.0)
+        model = CircuitNoise(measurement=flip, reset=phase, idle_noise=flip)
+        for op in (sMRX(1, 1), sMRY(1, 1), sMRZ(1, 1))
+            @test noisify([op, sHadamard(2)], model) ==
+                [NoiseOp(flip, (1,)), op, NoiseOp(phase, (1,)), sHadamard(2)]
+        end
+    end
+
     @testset "Empty CircuitNoise leaves circuit unchanged" begin
         circuit = [
             sHadamard(1),

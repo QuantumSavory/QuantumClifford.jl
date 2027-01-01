@@ -125,6 +125,11 @@ end
 Construct a noisy version of `circuit` by inserting noise
 operations according to the specified noise model.
 
+Combined measurements and resets (`sMRX`, `sMRY`, `sMRZ`) occupy one timestep.
+With `CircuitNoise`, measurement noise goes before the operation and reset
+noise goes after it. Omitted channels add no noise. A single noise model
+applies the same noise at both locations.
+
 Support for custom operation types can be added by extending
 `noisify` with appropriate dispatch methods.
 """
@@ -157,3 +162,13 @@ noisify(op::AbstractSingleQubitOperator, noise_model::CircuitNoise) = noisify(op
 noisify(op::AbstractTwoQubitOperator, noise_model::CircuitNoise) = noisify(op, noise_model.two_qubit)
 noisify(op::AbstractMeasurement, noise_model::CircuitNoise) = noisify(op, noise_model.measurement)
 noisify(op::Reset, noise_model::CircuitNoise) = noisify(op, noise_model.reset)
+
+noisify(op::AbstractResetMeasurement, noise::AbstractNoise) =
+    noisify(op, CircuitNoise(measurement=noise, reset=noise))
+
+function noisify(op::AbstractResetMeasurement, model::CircuitNoise)
+    ops = AbstractOperation[op]
+    isnothing(model.measurement) || pushfirst!(ops, NoiseOp(model.measurement, affectedqubits(op)))
+    isnothing(model.reset) || push!(ops, NoiseOp(model.reset, affectedqubits(op)))
+    return ops
+end
