@@ -89,7 +89,7 @@ else
         return nothing
     end
 
-    function test_worker(name)
+    function test_worker(name, _)
         project = test_project(name)
         project === nothing && return nothing
 
@@ -117,6 +117,8 @@ else
         testsuite,
         test_worker,
         exeflags = WORKER_FLAGS,
+        # Documenter evaluates manual page metadata in Main, including without Oscar.
+        init_worker_code = :(import QuantumClifford),
         init_code = :(using QuantumClifford),
     )
 end
