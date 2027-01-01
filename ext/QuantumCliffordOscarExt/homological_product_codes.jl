@@ -169,7 +169,7 @@ function _circulant_matrix_from_quasi_cyclic_polynomial_matrix(H::MatSpaceElem, 
     r, n = size(H)
     H_bin = zero_matrix(F, r*l, n*l)
     for i in 1:r, j in 1:n
-        cfs = zeros(F, l)
+        cfs = fill(zero(F), l)
         for (k, c) in enumerate(coefficients(H[i,j]))
             cfs[k] = c
         end
@@ -199,7 +199,9 @@ function boundary_maps(hp::HomologicalProduct)
         C = tensor_product(C, C_next)
         C = total_complex(C)
     end
-    δs = [matrix(map(C, d)) for d in 1:length(hp.boundary_maps)]
+    δs = let C=C
+        [matrix(map(C, d)) for d in 1:length(hp.boundary_maps)]
+    end
     return matrix_to_int.(δs)
 end
 
@@ -215,6 +217,8 @@ parity_matrix_z(hp::HomologicalProduct) = boundary_maps(hp)[1]'
 hasmetachecks(c::HomologicalProduct) = length(c.boundary_maps) >= 4 ? (true, true) : length(c.boundary_maps) == 3 ? (true, false) : (false, false)
 
 """
+$TYPEDEF
+
 Constructs the *Double Homological Product code* from [Campbell_2019](@cite).
 
 # 4-term Chain Complex

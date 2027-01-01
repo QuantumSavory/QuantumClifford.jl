@@ -5,11 +5,80 @@
 
 # News
 
-## v0.11.1 - dev
-    - Add `MultivariateMulticycle`, a novel family of quantum LDPC code using Koszul complexes
+## Unreleased
+
+- **(breaking)** `parity_checks` and `parity_matrix` for concatenated CSS codes now list all X checks before all Z checks to match CSS decoders. Reorder stored syndromes and measurement records that use the previous block order.
+- **(fix)** Embed the supplied group elements when constructing a `LiftedCode`.
+- **(fix)** Serialize calls to mutable LDPC decoder backends.
+- **(fix)** Preserve exact column weights in random Tillich-Zémor codes.
+- **(fix)** Return the MIP solution summary when `opt_summary=true` and the X and Z distances are equal.
+- **(fix)** Construct default Goppa support sets in the polynomial's base field.
+- Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
+- **(fix)** Serialize Python decoder calls across instances to avoid deadlocks during Julia garbage collection.
+- Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
+- [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
+
+## v0.11.9 - 2026-12-29
+
+- Support Nemo 0.57 and 0.58 in QuantumClifford and QECCore, and Hecke 0.41 in QuantumClifford.
+- Raise minimum dependency versions to fix tensor product arity and dependency warnings on Julia 1.12.
+- Correct manual examples for random Pauli operators and subsystem permutation.
+- Clarify how to reconstruct the input stabilizer from the gates returned by `graphstate`.
+
+## v0.11.8 - 2026-09-05
+
+- **(fix)** Report concatenations of two CSS codes as CSS and provide their X and Z parity matrices.
+- **(fix)** Use the supplied RNG for all-to-all circuit qubit selection.
+- **(fix)** Correct `LiftedCode` construction and dimensions for concrete GF(2) group-algebra matrices.
+- Avoid runtime dispatch when resetting qubits in `MixedDestabilizer` states.
+- Improve API docstring summaries and signatures. Enhance rendered documentation code blocks with line numbers, permalinks, and API links.
+
+## v0.11.7 - 2026-08-06
+
+- **(fix)** Prevent stack overflows when tensoring one or at least three `PauliOperator`s.
+
+## v0.11.6 - 2026-08-05
+
+- **(breaking)** Remove the deprecated `apply!(state, operation, indices)` order. Subsystem indices must be passed before the operation as `apply!(state, indices, operation)`.
+- Add `apply_inv!(state, indices, operation)`, deprecate the former `apply_inv!(state, operation, indices)` order, and fix inverse Pauli application with the `phases` keyword.
+- Add `expect` methods for pure and mixed states stored as `MixedDestabilizer`s.
+- Add `fidelity` for pure/pure and pure/mixed `MixedDestabilizer` states. General mixed/mixed fidelity is unsupported.
+
+## v0.11.5 - 2026-06-12
+
+- **(fix)** Broken edge case in `remove_column!`, a non-public function used by QuantumSavory.
+
+## v0.11.4 - 2026-05-05
+
+- Add `DepolarizationNoise` for n-qubit depolarizing noise channels.
+- `one` now accepts the `basis` keyword for `Destabilizer`, `MixedStabilizer`, `MixedDestabilizer`, and `Register`.
+
+## v0.11.3 - 2026-03-07
+
+- **(fix)** `GeneralizedStabilizer` non-clifford `apply!(::GeneralizedStabilizer, ::AbstractPauliChannel)` had low-level mistakes returning wrong results
+- Non-Clifford simulation via the Sum-over-Cliffords sparsification framework from [Bravyi et al. 2019]:
+    - New state type `PureGeneralizedStabilizer` representing a pure state as a weighted sum of stabilizer states |ψ⟩ = Σₐ cₐ|φₐ⟩, with incremental sparsification to keep the number of terms bounded. Supports `apply!` and `mctrajectory!` for gate-by-gate simulation.
+    - Non-Clifford gate types `sT` (T gate / π/8 phase rotation) and `sCCZ` (controlled-controlled-Z). These gates are currently supported only with `PureGeneralizedStabilizer` — they cannot be used with standard stabilizer tableaux or `PauliFrame`.
+    - `emtrajectories(circuit; trajectories, delta)` ("end measurement" trajectories) for simulating circuits with non-Clifford gates. Unlike `mctrajectories`, it performs no mid-circuit measurements and instead implicitly measures all qubits in the computational basis at the end, returning sampled measurement outcomes.
+    - (private) Result type `EndMeasurementSampleResults` returned by `emtrajectories`, containing measurement outcomes and simulation statistics.
+    - New generic accessor `measurements(result)` for extracting measurement outcome matrices, shared across `EndMeasurementSampleResults` and `PauliFrame`.
+    - Trait function `isclifford(op)` for characterizing gates.
+    - (private) `stabilizer_extent(op)` for characterizing gates.
+    - (private) Cost estimation function `lrcost(circuit; delta)` to predict simulation cost before running.
+- **(deprecation)** `pfmeasurements` is deprecated in favor of the generic `measurements` accessor.
+
+## v0.11.2 - 2026-03-01
+
+- **(fix)** Deprecate legacy 3-argument `apply!` order (`state, operation, indices`) in favor of `state, indices, operation`.
+
+## v0.11.1 - 2026-02-26
+
+- Add `MultivariateMulticycle`, a novel family of quantum LDPC code using Koszul complexes
+- **(fix)** `permutesystems` no longer mutates its argument in place; it now correctly returns a modified copy
 
 ## v0.11.0 - 2026-01-01
 
+- **(fix)** `DistanceMIPAlgorithm` returned ``d_Z`` as the default instead of computing the ``min(d_X, d_Z)``.
 - Drop support for Julia <1.12.
 - Implementation of the specialized simulation algorithms for graph states (faster for large sparse tableaux).
 - **(breaking)** moving all graph state functionality to a submodule `GraphSim`.

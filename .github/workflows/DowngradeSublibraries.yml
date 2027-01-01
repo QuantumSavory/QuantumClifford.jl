@@ -8,28 +8,39 @@ on:
     branches: [master, main]
     paths-ignore:
       - 'docs/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  JULIA_NUM_THREADS: "2"
+  QUANTUMSAVORY_DOWNGRADE_TEST: "true"
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ['1.12']
-        project:
-          - 'lib/QECCore'
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
-          version: ${{ matrix.version }}
-      - uses: julia-actions/julia-downgrade-compat@v2
+          version: '1.12'
+      - uses: julia-actions/cache@v3
         with:
-          projects: ${{ matrix.project }}
-          skip: Pkg,TOML,InteractiveUtils,Random,LinearAlgebra
-          julia_version: ${{ matrix.version }}
+          delete-old-caches: false
+      - uses: julia-actions/julia-downgrade-compat@v2.7.0
+        with:
+          projects: 'lib/QECCore,lib/QECCore/test'
+          skip: LinearAlgebra,Random,SparseArrays
+          mode: 'forcedeps'
       - uses: julia-actions/julia-buildpkg@v1
         with:
-          project: ${{ matrix.project }}
+          project: 'lib/QECCore'
       - uses: julia-actions/julia-runtest@v1
         with:
-          project: ${{ matrix.project }}
+          project: 'lib/QECCore'
+          allow_reresolve: false
+          force_latest_compatible_version: false

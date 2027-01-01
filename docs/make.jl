@@ -3,6 +3,7 @@ push!(LOAD_PATH,"../src/")
 using Revise # for interactive doc updates
 using Documenter
 using DocumenterCitations
+using DocumenterCodeBlocks
 using AnythingLLMDocs
 using QuantumClifford
 using QuantumInterface
@@ -23,6 +24,9 @@ ENV["COLUMNS"] = 80
 doc_modules = [
     QuantumClifford,
     QuantumClifford.ECC,
+    QuantumClifford.GraphSim,
+    QuantumClifford.PauliChannelNonClifford,
+    QuantumClifford.PureNonClifford,
     QuantumInterface,
     QuantumCliffordHeckeExt,
     QuantumCliffordOscarExt,
@@ -41,9 +45,10 @@ anythingllm_assets = integrate_anythingllm(
 )
 
 bib = CitationBibliography(joinpath(@__DIR__,"src/references.bib"),style=:authoryear)
+codeblocks = CodeBlocks()
 
 makedocs(
-plugins = [bib],
+plugins = [bib, codeblocks],
 doctest = false,
 clean = true,
 sitename = "QuantumClifford.jl",
@@ -71,6 +76,7 @@ pages = [
     "Perturbative Expansions" => "noisycircuits_perturb.md",
     "ECC example" => "ecc_example_sim.md",
     "Circuit Operations" => "noisycircuits_ops.md",
+    "Constructing Noisy Circuits" => "noisify.md",
 ],
 "ECC compendium" => [
     "Evaluating codes and decoders" => "ECC_evaluating.md",
@@ -83,6 +89,8 @@ pages = [
 "Suggested Readings & References" => "references.md",
 ],
 )
+
+isempty(codeblocks.warned) || error("DocumenterCodeBlocks quality checks failed")
 
 deploydocs(
     repo = "github.com/QuantumSavory/QuantumClifford.jl.git"
