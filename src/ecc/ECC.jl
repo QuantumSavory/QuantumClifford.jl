@@ -56,6 +56,7 @@ export parity_checks, parity_matrix_x, parity_matrix_z, iscss,
     parity_checks
 
 Parity check tableau of a code.
+For CSS codes, the rows of `parity_matrix_x` come first, then those of `parity_matrix_z`.
 
 See also: [`parity_matrix_x`](@ref) and [`parity_matrix_z`](@ref)"""
 function parity_checks end
@@ -151,7 +152,9 @@ $FIELDS
     logical_operator_type::Symbol=:minXZ
     """`JuMP`-compatible MIP solver (e.g., `HiGHS`, `SCIP`)"""
     solver::Module
-    """when `true` (default=`false`), prints the MIP solver's solution summary"""
+    """When `true`, `distance` returns `(distance, summary)` with the JuMP solution summary
+    for the solve that attained the minimum. Ties favor X, then the lowest logical qubit index.
+    By default, `distance` returns only the integer distance."""
     opt_summary::Bool=false
     """time limit (in seconds) for the MIP solver's execution (default=60.0)"""
     time_limit::Float64=60.0

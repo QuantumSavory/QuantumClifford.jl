@@ -8,6 +8,6 @@ const max_rows = 1024
 # Keep it reasonable so that local testing remains accessible.
 const round_count = 16
 # Correctness should be independent of parameter values.
-# The omission of the const specifier is intentional, overridden in OpenCL.
-block_sizes = rand(1:256, round_count)
+# Exercise both reduction paths before sampling random block sizes.
+const block_sizes = [255; 256; rand(1:256, round_count - 2)]
 const batch_sizes = rand(1:256, round_count)

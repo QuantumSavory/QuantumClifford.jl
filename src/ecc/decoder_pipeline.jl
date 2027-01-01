@@ -6,6 +6,11 @@ All `AbstractSyndromeDecoder` types are expected to:
 - have an `evaluate_decoder` method which runs a full simulation but it supports only a small number of ECC protocols"""
 abstract type AbstractSyndromeDecoder end
 
+# Both Python extensions must take this lock before the GIL, even for distinct
+# decoders. A thread blocked in CPython waiting for the GIL cannot reach a Julia
+# GC safepoint. See https://github.com/JuliaPy/PythonCall.jl/issues/627
+const _python_decoder_lock = ReentrantLock()
+
 """Decode a syndrome using a given decoding algorithm."""
 function decode end
 

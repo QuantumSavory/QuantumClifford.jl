@@ -1,3 +1,27 @@
+@testitem "Random Tillich-Zemor column weights" begin
+    using Random: MersenneTwister
+    using QECCore: _create_matrix_M_random
+
+    for (m, n, r) in ((4, 6, 3), (8, 11, 4), (5, 6, 5), (39, 52, 3))
+        M = _create_matrix_M_random(MersenneTwister(17), m, n, r)
+        @test M == _create_matrix_M_random(MersenneTwister(17), m, n, r)
+        @test all(==(r), sum(M; dims=1))
+        @test all(>(0), sum(M; dims=2))
+        if (n - m) * r == m
+            @test all(==(1), sum(M; dims=2))
+        end
+    end
+
+    # Each column omits one of four rows with equal probability, even after repair.
+    rng = MersenneTwister(17)
+    samples = 4096
+    counts = zeros(Int, 4, 2)
+    for _ in 1:samples
+        counts .+= _create_matrix_M_random(rng, 4, 6, 3)
+    end
+    @test all(p -> abs(p - 0.75) < 0.05, counts ./ samples)
+end
+
 @testitem "Quantum Tillich-Zemor" begin
 
     using QuantumClifford
