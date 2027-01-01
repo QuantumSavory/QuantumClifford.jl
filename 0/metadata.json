@@ -1,0 +1,67 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB95Q4E3F4SPJ1JJZMY3BZBT",
+  "session_id": "01a2d255-891f-72b3-97f9-8dc284f3088d",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T17:45:47.221322619Z",
+  "branch": "Krastanov/codex/gil815-d916",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "CHANGELOG.md",
+    "docs/src/ECC_evaluating.md",
+    "ext/QuantumCliffordPyQDecodersExt/QuantumCliffordPyQDecodersExt.jl",
+    "ext/QuantumCliffordPyTesseractDecoderExt/QuantumCliffordPyTesseractDecoderExt.jl",
+    "ext/python_decoder.jl",
+    "src/ecc/decoder_pipeline.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "2554cc86a327",
+  "checkpoint_transcript_start": 241,
+  "transcript_lines_at_start": 241,
+  "compact_transcript_start": 39,
+  "token_usage": {
+    "input_tokens": 26193,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1607608,
+    "output_tokens": 6488,
+    "api_call_count": 18,
+    "subagent_tokens": {
+      "input_tokens": 62535,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 403336,
+      "output_tokens": 1714,
+      "api_call_count": 11
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 101439,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3333180,
+    "output_tokens": 14129,
+    "api_call_count": 50,
+    "subagent_tokens": {
+      "input_tokens": 133756,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1156622,
+      "output_tokens": 4893,
+      "api_call_count": 29
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 5,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB95Q4E3F4SPJ1JJZMY3BZBT",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/gil815-d916",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "CHANGELOG.md",
+    "docs/src/ECC_evaluating.md",
+    "ext/QuantumCliffordPyQDecodersExt/QuantumCliffordPyQDecodersExt.jl",
+    "ext/QuantumCliffordPyTesseractDecoderExt/QuantumCliffordPyTesseractDecoderExt.jl",
+    "ext/python_decoder.jl",
+    "src/ecc/decoder_pipeline.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 26193,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1607608,
+    "output_tokens": 6488,
+    "api_call_count": 18,
+    "subagent_tokens": {
+      "input_tokens": 62535,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 403336,
+      "output_tokens": 1714,
+      "api_call_count": 11
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 5,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
