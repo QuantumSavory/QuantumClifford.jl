@@ -153,7 +153,7 @@ function distance(code::AbstractECC, alg::DistanceMIPAlgorithm)
     if alg.logical_operator_type == :minXZ
         dX = _compute_distance(code, logical_qubits, :X, alg)
         dZ = _compute_distance(code, logical_qubits, :Z, alg)
-        return alg.opt_summary ? (first(dX) <= first(dZ) ? dX : dZ) : min(dX, dZ)
+        return argmin(first, (dX, dZ))
     else
         return _compute_distance(code, logical_qubits, alg.logical_operator_type, alg)
     end
@@ -174,29 +174,11 @@ function _compute_distance(code, logical_qubits, logical_operator_type, alg)
         h_val = cat(spzeros(Int, size(pz, 1), nqubits(code)), pz; dims=2)
         (l_val, H_val, h_val)
     end
-    # Calculate weights for each logical qubit
-    if alg.opt_summary
-        weights = Dict(
-            i => (weight=w, summary=s)
-            for (i, (w, s)) in (
-                (i, _minimum_distance(h, l[i, :], alg.solver.Optimizer, true, alg.time_limit))
-                for i in logical_qubits
-            )
-        )
-    else
-        weights = Dict(
-            i => first(_minimum_distance(h, l[i, :], alg.solver.Optimizer, false, alg.time_limit))
-            for i in logical_qubits
-        )
-    end
-    # Return appropriate result based on configuration
-    if alg.opt_summary
-        logical_qubit = argmin(i -> (weights[i].weight, i), collect(keys(weights)))
-        min_entry = weights[logical_qubit]
-        return (min_entry.weight, min_entry.summary)
-    else
-        return minimum(values(weights))
-    end
+    results = (
+        _minimum_distance(h, l[i, :], alg.solver.Optimizer, alg.opt_summary, alg.time_limit)
+        for i in logical_qubits
+    )
+    return argmin(first, results)
 end
 
 """Computing minimum distance for quantum LDPC codes is a NP-Hard problem,
