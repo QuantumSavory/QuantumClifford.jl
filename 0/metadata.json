@@ -1,0 +1,61 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB95J1HWC4CPH8BMD7JPQ3SH",
+  "session_id": "01a2d255-891f-72b3-97f9-8dc284f3088d",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-01T17:43:00.121656767Z",
+  "branch": "Krastanov/codex/gil815-d916",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/python_decoders/concurrency_tests.jl",
+    "test/general/ecc/python_decoders/concurrent_decoding.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "2554cc86a327",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 75246,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1725572,
+    "output_tokens": 7641,
+    "api_call_count": 32,
+    "subagent_tokens": {
+      "input_tokens": 71221,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 753286,
+      "output_tokens": 3179,
+      "api_call_count": 18
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 75246,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1725572,
+    "output_tokens": 7641,
+    "api_call_count": 32,
+    "subagent_tokens": {
+      "input_tokens": 71221,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 753286,
+      "output_tokens": 3179,
+      "api_call_count": 18
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 4,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 6,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
