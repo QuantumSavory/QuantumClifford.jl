@@ -151,7 +151,9 @@ $FIELDS
     logical_operator_type::Symbol=:minXZ
     """`JuMP`-compatible MIP solver (e.g., `HiGHS`, `SCIP`)"""
     solver::Module
-    """when `true` (default=`false`), prints the MIP solver's solution summary"""
+    """When `true`, `distance` returns `(distance, summary)` with the JuMP solution summary
+    for the solve that attained the minimum. Ties favor X, then the lowest logical qubit index.
+    By default, `distance` returns only the integer distance."""
     opt_summary::Bool=false
     """time limit (in seconds) for the MIP solver's execution (default=60.0)"""
     time_limit::Float64=60.0
