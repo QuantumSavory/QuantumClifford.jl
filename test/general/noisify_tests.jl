@@ -1,5 +1,5 @@
-@testitem "noisify" begin
-    using QuantumClifford:AbstractNoiseOp, Reset
+@testset "noisify" begin
+    using QuantumClifford: AbstractNoiseOp
 
     @testset "simple noise insertion" begin
         reset_state = one(Stabilizer, 1)
@@ -45,7 +45,7 @@
         @test noisify(circuit, CircuitNoise()) == circuit
     end
 
-   @testset "Certain ops pass through unchanged" begin
+    @testset "Certain ops pass through unchanged" begin
         verify = VerifyOp(one(Stabilizer, 1), [1])
         xor = ClassicalXOR(1, 1)
         existing_noise = NoiseOp(PauliNoise(0.1, 0.1, 0.1), [1])
