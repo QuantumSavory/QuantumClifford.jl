@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Preserve exact column weights when repairing empty rows in random Tillich-Zémor codes.
 - Require Julia 1.10 or later.
 
 ## v0.1.5 - 2026-12-29
