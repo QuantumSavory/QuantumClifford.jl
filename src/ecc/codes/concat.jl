@@ -32,6 +32,14 @@ function parity_checks(c::Concat)
     ) for i in 1:s₂ for j in 1:k₁]...))
     outer_check_phase = [UInt8(sum(h₂[i, 1:end÷2] * phases_logx₁[j]) + sum(h₂[i, end÷2+1:end] * phases_logz₁[j]) + phases₂[i]) & 0x3 for i in 1:s₂ for j in 1:k₁]
     outer_checks = Stabilizer(outer_check_phase, outer_check_h)
+    if iscss(c) === true
+        # Each inner block and the encoded outer checks have their own X and Z rows.
+        blocks = reshape(eachindex(inner_checks), s₁, n₂)
+        nx₁ = size(parity_matrix_x(c₁), 1)
+        nx₂ = size(parity_matrix_x(c₂), 1) * k₁
+        return vcat(inner_checks[vec(blocks[1:nx₁, :])], outer_checks[1:nx₂],
+                    inner_checks[vec(blocks[nx₁+1:end, :])], outer_checks[nx₂+1:end])
+    end
     vcat(inner_checks, outer_checks)
 end
 

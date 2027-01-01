@@ -56,6 +56,7 @@ export parity_checks, parity_matrix_x, parity_matrix_z, iscss,
     parity_checks
 
 Parity check tableau of a code.
+For CSS codes, the rows of `parity_matrix_x` come first, then those of `parity_matrix_z`.
 
 See also: [`parity_matrix_x`](@ref) and [`parity_matrix_z`](@ref)"""
 function parity_checks end
