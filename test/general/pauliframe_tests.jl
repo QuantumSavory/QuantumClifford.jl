@@ -35,7 +35,7 @@
         frame2 = pftrajectories(ghz_circuit; trajectories=n, threads=true)
         m2 = measurements(frame2)
         for _m in [m, m1, m2]
-            rowtotal_1s = sum(m, dims=2)[:,1]
+            rowtotal_1s = sum(_m, dims=2)[:,1]
             @test all(rowtotal_1s .% 3 .== 0)
             fractotal_1s = sum(rowtotal_1s)/3 / n
             @test (fractotal_1s > 0.49) && (fractotal_1s < 0.51)
