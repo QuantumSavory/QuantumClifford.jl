@@ -1,10 +1,15 @@
-@testitem "decoder pipeline: decode!" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
+import QuantumClifford.ECC as E
 
-    @eval import QuantumClifford: ECC
-    const E = ECC
+struct GenericFallbackDecoder <: E.AbstractSyndromeDecoder
+    H
+    n::Int
+end
+E.parity_checks(d::GenericFallbackDecoder) = d.H
+function E.decode(d::GenericFallbackDecoder, syndrome_sample)
+    return falses(2d.n)
+end
 
+@testset "decoder pipeline: decode!" begin
     c = E.Steane7()
     s = E.code_s(c)
     n = E.code_n(c)
@@ -50,13 +55,7 @@
     @test_throws ArgumentError E.decode!(trues(n), csstd, trues(s+1))
 end
 
-@testitem "decoder pipeline: batchdecode and batchdecode!" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
-
-    @eval import QuantumClifford: ECC
-    const E = ECC
-
+@testset "decoder pipeline: batchdecode and batchdecode!" begin
     c = E.Steane7()
     s = E.code_s(c)
     n = E.code_n(c)
@@ -125,13 +124,7 @@ end
     @test_throws ArgumentError E.batchdecode(td, trues(2,s+1))
 end
 
-@testitem "decoder pipeline: batchdecode! threaded" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
-
-    @eval import QuantumClifford: ECC
-    const E = ECC
-
+@testset "decoder pipeline: batchdecode! threaded" begin
     c = E.Steane7()
     s = E.code_s(c)
     n = E.code_n(c)
@@ -182,22 +175,7 @@ end
     @test out_ctd_threaded == expected_ctd
 end
 
-@testitem "decoder pipeline: generic AbstractSyndromeDecoder fallback" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
-
-    @eval import QuantumClifford: ECC
-    const E = ECC
-
-    struct GenericFallbackDecoder <: E.AbstractSyndromeDecoder
-        H
-        n::Int
-    end
-    E.parity_checks(d::GenericFallbackDecoder) = d.H
-    function E.decode(d::GenericFallbackDecoder, syndrome_sample)
-        return falses(2d.n)
-    end
-
+@testset "decoder pipeline: generic AbstractSyndromeDecoder fallback" begin
     c = E.Steane7()
     H = E.parity_checks(c)
     s = E.code_s(c)
@@ -234,13 +212,7 @@ end
     @test_throws ArgumentError E.batchdecode!(trues(3,1), d, syndromes)
 end
 
-@testitem "decoder pipeline: decode_batch aliases" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
-
-    @eval import QuantumClifford: ECC
-    const E = ECC
-
+@testset "decoder pipeline: decode_batch aliases" begin
     c = E.Steane7()
     s = E.code_s(c)
     n = E.code_n(c)
@@ -255,13 +227,7 @@ end
     @test E.decode_batch!(Matrix{Bool}(undef,3,2n), td, syndromes; threaded=true) == expected
 end
 
-@testitem "decoder pipeline: ClassicalTableDecoder edge cases" begin
-    using QuantumClifford
-    using QuantumClifford: falses, trues
-
-    @eval import QuantumClifford: ECC
-    const E = ECC
-
+@testset "decoder pipeline: ClassicalTableDecoder edge cases" begin
     custom_H = Bool[1 0 0 0; 0 1 0 0; 0 0 1 0; 0 0 0 1; 1 1 1 1]
     ctd = E.ClassicalTableDecoder(custom_H)
     Hrows, Hcols = size(custom_H)
