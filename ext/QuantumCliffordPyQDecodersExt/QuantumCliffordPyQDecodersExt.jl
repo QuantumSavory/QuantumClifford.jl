@@ -8,6 +8,8 @@ using QuantumClifford.ECC
 using QECCore
 import QuantumClifford.ECC: AbstractSyndromeDecoder, decode, batchdecode, parity_checks
 
+include("../python_decoder.jl")
+
 abstract type PyBP <: AbstractSyndromeDecoder end
 
 struct PyBeliefPropDecoder <: PyBP # TODO all these decoders have the same fields, maybe we can factor out a common type
@@ -43,14 +45,12 @@ function PyBeliefPropDecoder(c; maxiter=nothing, bpmethod=nothing, errorrate=not
     bpmethod ∈ (nothing, :productsum, :minsum) || error(lazy"PyBeliefPropDecoder got an unknown belief propagation method argument. `bpmethod` must be one of :productsum, :minsum.")
     bp_method = get(Dict(:productsum => "product_sum", :minsum => "minimum_sum"), bpmethod, "minimum_sum")
     isnothing(errorrate) || 0≤errorrate≤1 || error(lazy"PyBeliefPropDecoder got an invalid error rate argument. `errorrate` must be in the range [0, 1].")
-    pyx, pyz = lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            error_rate = isnothing(errorrate) ? PythonCall.Py(0.0001) : errorrate
-            (
-                ldpc.BpDecoder(np.array(Hx); max_iter, bp_method, error_rate),
-                ldpc.BpDecoder(np.array(Hz); max_iter, bp_method, error_rate),
-            )
-        end
+    pyx, pyz = _with_python_decoder() do
+        error_rate = isnothing(errorrate) ? PythonCall.Py(0.0001) : errorrate
+        (
+            ldpc.BpDecoder(np.array(Hx); max_iter, bp_method, error_rate),
+            ldpc.BpDecoder(np.array(Hz); max_iter, bp_method, error_rate),
+        )
     end
     return PyBeliefPropDecoder(c, H, Hx, Hz, size(Hx, 1), size(Hz, 1), fm, pyx, pyz)
 end
@@ -68,31 +68,17 @@ function PyBeliefPropOSDecoder(c; maxiter=nothing, bpmethod=nothing, errorrate=n
     osd_method = get(Dict(:zeroorder => "OSD_0", :exhaustive => "OSD_E", :combinationsweep => "OSD_CS"), osdmethod, 0)
     osdorder≥0 || error(lazy"PyBeliefPropOSDecoder got an invalid OSD order argument. `osdorder` must be ≥0.")
     osd_order = osdorder
-    pyx, pyz = lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            error_rate = isnothing(errorrate) ? PythonCall.Py(0.0001) : errorrate
-            (
-                ldpc.BpOsdDecoder(np.array(Hx); max_iter, bp_method, error_rate, osd_method, osd_order),
-                ldpc.BpOsdDecoder(np.array(Hz); max_iter, bp_method, error_rate, osd_method, osd_order),
-            )
-        end
+    pyx, pyz = _with_python_decoder() do
+        error_rate = isnothing(errorrate) ? PythonCall.Py(0.0001) : errorrate
+        (
+            ldpc.BpOsdDecoder(np.array(Hx); max_iter, bp_method, error_rate, osd_method, osd_order),
+            ldpc.BpOsdDecoder(np.array(Hz); max_iter, bp_method, error_rate, osd_method, osd_order),
+        )
     end
     return PyBeliefPropOSDecoder(c, H, Hx, Hz, size(Hx, 1), size(Hz, 1), fm, pyx, pyz)
 end
 
 parity_checks(d::PyBP) = d.H
-
-function decode(d::PyBP, syndrome_sample)
-    row_x = @view syndrome_sample[1:d.nx] # TODO figure out a lower-overhead way to move data to python (and make sure the ecc wiki still works after that change -- a lot of the cruft here is because of rare crashes when running the wiki evaluator)
-    row_z = @view syndrome_sample[d.nx+1:end]
-    return lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            guess_z_errors = PythonCall.PyArray(d.pyx.decode(PythonCall.Py(row_x).to_numpy()))
-            guess_x_errors = PythonCall.PyArray(d.pyz.decode(PythonCall.Py(row_z).to_numpy()))
-            vcat(guess_x_errors, guess_z_errors)
-        end
-    end
-end
 
 struct PyMatchingDecoder <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
     code
@@ -111,16 +97,14 @@ function PyMatchingDecoder(c; weights=nothing)
     Hz = parity_matrix_z(c) |> collect
     H = parity_checks(c)
     fm = faults_matrix(c)
-    pyx, pyz = lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            if isnothing(weights)
-                (pm.Matching.from_check_matrix(Hx), pm.Matching.from_check_matrix(Hz))
-            else
-                (
-                    pm.Matching.from_check_matrix(Hx, weights=weights),
-                    pm.Matching.from_check_matrix(Hz, weights=weights),
-                )
-            end
+    pyx, pyz = _with_python_decoder() do
+        if isnothing(weights)
+            (pm.Matching.from_check_matrix(Hx), pm.Matching.from_check_matrix(Hz))
+        else
+            (
+                pm.Matching.from_check_matrix(Hx, weights=weights),
+                pm.Matching.from_check_matrix(Hz, weights=weights),
+            )
         end
     end
     return PyMatchingDecoder(c, H, Hx, Hz, size(Hx, 1), size(Hz, 1), fm, pyx, pyz)
@@ -128,27 +112,23 @@ end
 
 parity_checks(d::PyMatchingDecoder) = d.H
 
-function decode(d::PyMatchingDecoder, syndrome_sample)
-    row_x = @view syndrome_sample[1:d.nx]
+function decode(d::Union{PyBP, PyMatchingDecoder}, syndrome_sample)
+    row_x = @view syndrome_sample[1:d.nx] # TODO figure out a lower-overhead way to move data to python (and make sure the ecc wiki still works after that change -- a lot of the cruft here is because of rare crashes when running the wiki evaluator)
     row_z = @view syndrome_sample[d.nx+1:end]
-    return lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            guess_z_errors = PythonCall.PyArray(d.pyx.decode(PythonCall.Py(row_x).to_numpy()))
-            guess_x_errors = PythonCall.PyArray(d.pyz.decode(PythonCall.Py(row_z).to_numpy()))
-            vcat(guess_x_errors, guess_z_errors)
-        end
+    return _with_python_decoder() do
+        guess_z_errors = PythonCall.PyArray(d.pyx.decode(PythonCall.Py(row_x).to_numpy()))
+        guess_x_errors = PythonCall.PyArray(d.pyz.decode(PythonCall.Py(row_z).to_numpy()))
+        vcat(guess_x_errors, guess_z_errors)
     end
 end
 
 function batchdecode(d::PyMatchingDecoder, syndrome_samples)
     row_x = @view syndrome_samples[:,1:d.nx]
     row_z = @view syndrome_samples[:,d.nx+1:end]
-    return lock(QuantumClifford.ECC._python_decoder_lock) do
-        PythonCall.GIL.@lock begin
-            guess_z_errors = PythonCall.PyArray(d.pyx.decode_batch(row_x))
-            guess_x_errors = PythonCall.PyArray(d.pyz.decode_batch(row_z))
-            hcat(guess_x_errors, guess_z_errors)
-        end
+    return _with_python_decoder() do
+        guess_z_errors = PythonCall.PyArray(d.pyx.decode_batch(row_x))
+        guess_x_errors = PythonCall.PyArray(d.pyz.decode_batch(row_z))
+        hcat(guess_x_errors, guess_z_errors)
     end
 end
 

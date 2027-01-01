@@ -7,8 +7,8 @@
 
 ## Unreleased
 
-- **(fix)** Serialize Python decoder construction and reuse across Julia threads.
 - Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
+- **(fix)** Serialize Python decoder calls across instances to avoid deadlocks during Julia garbage collection.
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
 
