@@ -11,6 +11,7 @@
 - **(fix)** Serialize calls to mutable LDPC decoder backends.
 - **(fix)** Preserve exact column weights in random Tillich-Zémor codes.
 - **(fix)** Return the MIP solution summary when `opt_summary=true` and the X and Z distances are equal.
+- **(fix)** Construct default Goppa support sets in the polynomial's base field.
 - Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
