@@ -1,3 +1,6 @@
+struct CircuitMarker <: QuantumClifford.AbstractOperation end
+QuantumClifford.skip_idling_noise(::CircuitMarker) = true
+
 @testset "noisify" begin
     using QuantumClifford: AbstractNoiseOp
 
@@ -88,6 +91,30 @@
         @test length(q2_ops) == 1
         @test length(noise_ops) == 1
     end
+
+    @testset "skipped operations need no qubit information" begin
+        noise = PauliNoise(0.01)
+        model = CircuitNoise(idle_noise=noise)
+        skipped = [NoiseOpAll(noise), NoiseOp(noise, (5,)), CircuitMarker()]
+        @test noisify(skipped, model) == skipped
+
+        gate = NoisyGate(sHadamard(1), noise)
+        circuit = [gate, skipped..., sCNOT(1, 2)]
+        @test noisify(circuit, model) == [gate, skipped..., NoiseOp(noise, (2,)), sCNOT(1, 2)]
+    end
+
+    @testset "Bell measurement noise and timing" begin
+        bell = BellMeasurement([sMX(1), sMX(2)])
+        noisy_bell = NoisyBellMeasurement(bell, 0.1)
+        readout = PauliNoise(0.01)
+        idle = PauliNoise(0.02)
+        model = CircuitNoise(measurement=readout, idle_noise=idle)
+        @test noisify([bell], readout) == [NoiseOp(readout, (1, 2)), bell]
+        @test noisify([bell], model) == [NoiseOp(readout, (1, 2)), bell]
+        @test noisify([sHadamard(1), noisy_bell], model) ==
+              [sHadamard(1), NoiseOp(idle, (2,)), noisy_bell]
+    end
+
     @testset "idle noise insertion with parallel operations" begin
         circuit = [
             sHadamard(1),

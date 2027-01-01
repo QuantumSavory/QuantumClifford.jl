@@ -52,47 +52,45 @@ is_terminal_op(::VerifyOp) = true
 Determine whether an operation should be excluded from circuit
 time-step scheduling during idle-noise insertion.
 
-Operations returning `true` are appended to the circuit without
-advancing the time-step counters of their affected qubits.
+Operations returning `true` are ignored when inferring the circuit width
+and advancing time steps. They need no `affectedqubits` method.
 """
 skip_idling_noise(op) = false
 skip_idling_noise(op::VerifyOp) = true
 skip_idling_noise(op::ClassicalXOR) = true
 skip_idling_noise(op::AbstractNoiseOp) = true
-skip_idling_noise(op::NoisyGate) = false # since a gate is still applied idle noise needs it to be false to track the timestep occupied by it
+skip_idling_noise(op::NoisyGate) = false
 
 function append_idle_noise!(output, q::Int, idle_noise::AbstractNoise)
-    push!(output, NoiseOp(idle_noise, [q]))
+    push!(output, NoiseOp(idle_noise, (q,)))
 end
 
 insert_idle_noise(circuit::AbstractVector, ::Nothing) = circuit
 
 function insert_idle_noise(circuit::AbstractVector, idle_noise::AbstractNoise)
-    all_qubits = [q for op in circuit for q in affectedqubits(op)]
-    isempty(all_qubits) && return copy(circuit)
-    nqubits = maximum(all_qubits)
+    qubits = [skip_idling_noise(op) ? () : affectedqubits(op) for op in circuit]
+    nqubits = maximum(Iterators.flatten(qubits); init=0)
+    iszero(nqubits) && return copy(circuit)
     filled_up_to = fill(1, nqubits)
 
     output = []
 
-    for op in circuit
-        qs = collect(affectedqubits(op))
-
-        if skip_idling_noise(op) || isempty(qs)
+    for (op, qs) in zip(circuit, qubits)
+        if isempty(qs)
             push!(output, op)
             continue
         end
 
-        step = maximum(filled_up_to[qs])
+        step = maximum(q -> filled_up_to[q], qs)
 
         for q in qs
             gap = step - filled_up_to[q]
             for _ in 1:gap
-                append_idle_noise!(output, q , idle_noise)
+                append_idle_noise!(output, q, idle_noise)
             end
+            filled_up_to[q] = step + 1
         end
 
-        filled_up_to[qs] .= step + 1
         push!(output, op)
     end
 
@@ -107,7 +105,7 @@ function insert_idle_noise(circuit::AbstractVector, idle_noise::AbstractNoise)
     for q in 1:nqubits
         gap = final_step - filled_up_to[q]
         for _ in 1:gap
-                append_idle_noise!(output, q , idle_noise)
+            append_idle_noise!(output, q, idle_noise)
         end
     end
 
@@ -147,20 +145,24 @@ end
 
 noisify(op, ::Nothing) = [op]
 
-noisify(op, ::AbstractNoise) = [op] # might be unnecessary
+noisify(op, ::AbstractNoise) = [op]
 
 noisify(op::AbstractSingleQubitOperator, noise::AbstractNoise) = [NoiseOp(noise, affectedqubits(op)), op]
 noisify(op::AbstractTwoQubitOperator, noise::AbstractNoise) = [NoiseOp(noise, affectedqubits(op)), op]
-noisify(op::AbstractMeasurement, noise::AbstractNoise) = [NoiseOp(noise, affectedqubits(op)), op]
+noisify(op::Union{AbstractMeasurement,BellMeasurement}, noise::AbstractNoise) = [NoiseOp(noise, affectedqubits(op)), op]
 noisify(op::Reset, noise::AbstractNoise) = [op, NoiseOp(noise, affectedqubits(op))] # flipped because reset noise is applied after the qubit is reset
 
+function noisify(op, ::CircuitNoise)
+    skip_idling_noise(op) && return [op]
+    throw(ArgumentError("Define noisify(::$(typeof(op)), ::CircuitNoise) to support this operation."))
+end
+
 noisify(op::AbstractNoiseOp, ::CircuitNoise) = [op]
-noisify(op::ClassicalXOR, ::CircuitNoise) = [op]
-noisify(op::VerifyOp, ::CircuitNoise) = [op]
+noisify(op::NoisyBellMeasurement, ::CircuitNoise) = [op]
 
 noisify(op::AbstractSingleQubitOperator, noise_model::CircuitNoise) = noisify(op, noise_model.single_qubit)
 noisify(op::AbstractTwoQubitOperator, noise_model::CircuitNoise) = noisify(op, noise_model.two_qubit)
-noisify(op::AbstractMeasurement, noise_model::CircuitNoise) = noisify(op, noise_model.measurement)
+noisify(op::Union{AbstractMeasurement,BellMeasurement}, noise_model::CircuitNoise) = noisify(op, noise_model.measurement)
 noisify(op::Reset, noise_model::CircuitNoise) = noisify(op, noise_model.reset)
 
 noisify(op::AbstractResetMeasurement, noise::AbstractNoise) =
