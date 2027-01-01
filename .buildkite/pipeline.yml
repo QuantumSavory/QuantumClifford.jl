@@ -20,14 +20,6 @@ steps:
             - ./lib/QECCore/ext
     commands:
       - echo "Julia depot path $${JULIA_DEPOT_PATH}"
-      - |
-        for test_project in {{matrix.PROJECTS}}; do
-          julia --project="$${test_project}" -e 'using Pkg; Pkg.instantiate()'
-        done
-      - |
-        if [ -n "{{matrix.CONDA_PROJECT}}" ]; then
-          julia --project="{{matrix.CONDA_PROJECT}}" -e 'using CondaPkg; CondaPkg.resolve()'
-        fi
     agents:
       queue: "{{matrix.QUEUE}}"
     matrix:
@@ -35,39 +27,27 @@ steps:
         LABEL: ["General"]
         QUEUE: ["default-queue"]
         TEST_ARGS: ["general"]
-        PROJECTS: ["test/projects/oscar test/projects/python_decoders"]
-        CONDA_PROJECT: ["test/projects/python_decoders"]
       adjustments:
         - with:
             LABEL: "Slow"
             QUEUE: "default-queue"
             TEST_ARGS: "slow"
-            PROJECTS: ""
-            CONDA_PROJECT: ""
         - with:
             LABEL: "JET"
             QUEUE: "default-queue"
             TEST_ARGS: "jet"
-            PROJECTS: "test/projects/jet"
-            CONDA_PROJECT: ""
         - with:
             LABEL: "GPU CUDA"
             QUEUE: cuda
             TEST_ARGS: "--jobs=1 KernelAbstractions/CUDA"
-            PROJECTS: "test/projects/cuda"
-            CONDA_PROJECT: ""
         - with:
             LABEL: "GPU ROCm"
             QUEUE: rocm
             TEST_ARGS: "--jobs=1 KernelAbstractions/ROCm"
-            PROJECTS: "test/projects/rocm"
-            CONDA_PROJECT: ""
         - with:
             LABEL: "GPU OpenCL"
             QUEUE: "default-queue"
             TEST_ARGS: "--jobs=1 KernelAbstractions/OpenCL"
-            PROJECTS: "test/projects/opencl"
-            CONDA_PROJECT: ""
 
   - label: "QECCore - {{matrix.LABEL}} (local QuantumClifford)"
     plugins:
