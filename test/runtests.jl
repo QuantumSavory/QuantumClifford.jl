@@ -3,6 +3,8 @@ versioninfo(; verbose=true)
 
 using ParallelTestRunner
 
+const WORKER_FLAGS = ["--threads=2"]
+
 const TEST_PROJECTS = Dict(
     "oscar" => normpath(joinpath(@__DIR__, "projects", "oscar")),
     "python_decoders" => normpath(joinpath(@__DIR__, "projects", "python_decoders")),
@@ -105,7 +107,7 @@ else
             end
         end
 
-        return addworker(; init_worker_code)
+        return addworker(; init_worker_code, exeflags=WORKER_FLAGS)
     end
 
     using QuantumClifford
@@ -114,6 +116,7 @@ else
         args;
         testsuite,
         test_worker,
+        exeflags = WORKER_FLAGS,
         init_code = :(using QuantumClifford),
     )
 end

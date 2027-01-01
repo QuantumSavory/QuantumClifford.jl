@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  JULIA_NUM_THREADS: "2"
   QUANTUMSAVORY_DOWNGRADE_TEST: "true"
 
 jobs:
