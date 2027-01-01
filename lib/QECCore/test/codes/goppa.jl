@@ -40,6 +40,8 @@
     g = x^2 + x + α^3
     L = [α^i for i in 2:13]
     ga = Goppa(m, t, g, L)
+    @test_throws ArgumentError Goppa(m - 1, t, g)
+    @test_throws ArgumentError Goppa(m - 1, t, g, L)
     n = length(L)
     k = n - m*t
     d = 2t + 1
@@ -79,11 +81,12 @@
     @test  length(ga.L) - rank(matrix(GF(2), parity_matrix(ga))) >= n - m*t
     # [8, 2, d]
     m = 3
-    F, α = finite_field(2, m, :α)
+    F, α = finite_field(2, m, :α; cached=false)
     R, x = polynomial_ring(F, :x)
     t = 2
     g = x^t + x + 1
     ga = Goppa(m, t, g)
+    @test all(a -> parent(a) === F, ga.L)
     @test length(ga.L) == 8 &&  length(ga.L) - rank(matrix(GF(2), parity_matrix(ga))) == 2
     @test gcd(derivative(ga.g), ga.g) == 1
     mat = matrix(GF(2), parity_matrix(ga))
@@ -146,15 +149,13 @@
     n = length(ga.L)
     @test  length(ga.L) - rank(matrix(GF(2), parity_matrix(ga))) >= n - m*t
     @test echelon_form(matrix(GF(2), H)) == echelon_form(matrix(GF(2), ref_H))
-end
 
-@testitem "Goppa default support uses the polynomial field" begin
-    using QECCore
-    using Nemo: finite_field, polynomial_ring
+    _, x = polynomial_ring(GF(3, 3), :x)
+    @test_throws ArgumentError Goppa(3, 2, x^2 + 1)
 
-    F, α = finite_field(2, 4, :α)
-    R, x = polynomial_ring(F, :x)
-    code = Goppa(4, 2, x^2 + x + α^3)
-
-    @test all(a -> parent(a) === F, code.L)
+    # Degree three over GF(4) does not give three binary coefficients.
+    _, y = polynomial_ring(GF(2, 2), :y)
+    K, _ = finite_field(y^3 + y + 1, :β)
+    _, x = polynomial_ring(K, :x)
+    @test_throws ArgumentError Goppa(3, 2, x^2 + x + 1)
 end
