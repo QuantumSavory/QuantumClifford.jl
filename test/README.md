@@ -1,6 +1,6 @@
 # QuantumClifford Tests
 
-The root test suite uses ParallelTestRunner 2.8.1. Run commands from the package root. Positional arguments select tests by prefix; if no argument is given, the runner selects `general`.
+The root test suite uses ParallelTestRunner. Run commands from the package root. Positional arguments select tests by prefix. With no arguments the runner selects `general`.
 
 The standard selectors are:
 
@@ -11,22 +11,11 @@ The standard selectors are:
 - `KernelAbstractions/ROCm`
 - `KernelAbstractions/OpenCL`
 
-Prepare the base environment before a local run:
+Instantiate the root workspace first so that the tests use the local QECCore. The runner prepares the standalone projects required by the selected tests. CI uses two Julia threads per process.
 
 ```sh
-julia --project=test -e 'using Pkg; Pkg.instantiate()'
-```
-
-The special test groups use standalone projects. Prepare only the projects required for the selected tests:
-
-```sh
-julia --project=test/projects/oscar -e 'using Pkg; Pkg.instantiate()'
-julia --project=test/projects/python_decoders -e 'using Pkg; Pkg.instantiate()'
-julia --project=test/projects/python_decoders -e 'using CondaPkg; CondaPkg.resolve()'
-julia --project=test/projects/jet -e 'using Pkg; Pkg.instantiate()'
-julia --project=test/projects/cuda -e 'using Pkg; Pkg.instantiate()'
-julia --project=test/projects/rocm -e 'using Pkg; Pkg.instantiate()'
-julia --project=test/projects/opencl -e 'using Pkg; Pkg.instantiate()'
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
 Run a complete CPU group or a narrower prefix:

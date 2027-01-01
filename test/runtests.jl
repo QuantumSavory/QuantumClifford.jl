@@ -2,6 +2,7 @@ using InteractiveUtils
 versioninfo(; verbose=true)
 
 using ParallelTestRunner
+using Pkg
 
 const WORKER_FLAGS = ["--threads=2"]
 
@@ -46,8 +47,8 @@ jet_only =
     startswith(only(args.positionals), "jet")
 
 if jet_only
-    using Pkg
     Pkg.activate(TEST_PROJECTS["jet"])
+    Pkg.instantiate()
     include(joinpath(@__DIR__, "jet_tests.jl"))
     include(joinpath(@__DIR__, "jet_opt_tests.jl"))
 else
@@ -81,6 +82,8 @@ else
         elseif OSCAR_SUPPORTED &&
                any(prefix -> startswith(name, prefix), OSCAR_PREFIXES)
             return TEST_PROJECTS["oscar"]
+        elseif startswith(name, "jet")
+            return TEST_PROJECTS["jet"]
         elseif startswith(name, "KernelAbstractions/CUDA/")
             return TEST_PROJECTS["cuda"]
         elseif startswith(name, "KernelAbstractions/ROCm/")
@@ -110,6 +113,14 @@ else
         end
 
         return addworker(; init_worker_code, exeflags=WORKER_FLAGS)
+    end
+
+    # Prepare each selected project once before workers start in parallel.
+    if isnothing(args.list)
+        filter_tests!(testsuite, args)
+        for project in unique(test_project(name) for name in keys(testsuite))
+            isnothing(project) || Pkg.activate(Pkg.instantiate, project)
+        end
     end
 
     using QuantumClifford
