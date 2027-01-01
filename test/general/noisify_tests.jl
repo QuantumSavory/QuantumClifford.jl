@@ -2,37 +2,18 @@
     using QuantumClifford: AbstractNoiseOp
 
     @testset "simple noise insertion" begin
-        reset_state = one(Stabilizer, 1)
-
-        circuit = Any[
-            sHadamard(1),
-            sCNOT(1, 2),
-            sMZ(1, 1),
-            Reset(reset_state, [2]),
-        ]
-
-        noisy = noisify(circuit, PauliNoise(1e-3, 1e-3, 1e-3))
-
-        @test length(noisy) == 8
-
-        @test noisy[1] isa AbstractNoiseOp
-        @test noisy[2] == circuit[1]
-
-        @test noisy[3] isa AbstractNoiseOp
-        @test noisy[4] == circuit[2]
-
-        @test noisy[5] isa AbstractNoiseOp
-        @test noisy[6] == circuit[3]
-
-        @test noisy[7] isa Reset
-        @test noisy[8] isa AbstractNoiseOp
-
+        reset = Reset(one(Stabilizer, 1), [2])
+        circuit = [sHadamard(1), sCNOT(1, 2), sMZ(1, 1), reset]
         original = copy(circuit)
+        noise = PauliNoise(1e-3, 1e-3, 1e-3)
 
-        noisy = noisify(circuit, PauliNoise(1e-3, 1e-3, 1e-3))
-
-        @test length(circuit) == length(original)
-        @test all(circuit[i] === original[i] for i in eachindex(circuit))
+        @test noisify(circuit, noise) == [
+            NoiseOp(noise, (1,)), sHadamard(1),
+            NoiseOp(noise, (1, 2)), sCNOT(1, 2),
+            NoiseOp(noise, (1,)), sMZ(1, 1),
+            reset, NoiseOp(noise, (2,)),
+        ]
+        @test circuit == original
     end
 
     @testset "Empty CircuitNoise leaves circuit unchanged" begin
@@ -117,27 +98,26 @@
         @test length(noisy) == length(circuit) + length(noise_ops)
     end
 
-    @testset "original circuit order remains" begin
-
-        circuit = Any[
-            sHadamard(1),
-            sCNOT(1, 2),
-            VerifyOp(one(Stabilizer, 1), [1]),
-            sMZ(1, 1),
-        ]
-
+    @testset "structured noise channels and operation order" begin
+        verify = VerifyOp(one(Stabilizer, 1), [1])
+        reset = Reset(one(Stabilizer, 1), [2])
+        circuit = [sHadamard(1), sCNOT(1, 2), verify, sMZ(1, 1), reset]
         model = CircuitNoise(
-            single_qubit = PauliNoise(1e-4, 1e-4, 1e-4),
-            two_qubit    = PauliNoise(1e-3, 1e-3, 1e-3),
-            measurement  = PauliNoise(2e-3, 2e-3, 2e-3),
-            idle_noise = PauliNoise(1e-5, 1e-5, 1e-5)
+            single_qubit = PauliNoise(0.01),
+            two_qubit = PauliNoise(0.02),
+            measurement = PauliNoise(0.03),
+            reset = PauliNoise(0.04),
+            idle_noise = PauliNoise(0.05),
         )
 
-        noisy = noisify(circuit, model)
-
-        filtered = filter(op -> !(op isa AbstractNoiseOp), noisy)
-
-        @test filtered == circuit
+        @test noisify(circuit, model) == [
+            NoiseOp(model.single_qubit, (1,)), sHadamard(1),
+            NoiseOp(model.idle_noise, (2,)),
+            NoiseOp(model.two_qubit, (1, 2)), sCNOT(1, 2),
+            verify,
+            NoiseOp(model.measurement, (1,)), sMZ(1, 1),
+            reset, NoiseOp(model.reset, (2,)),
+        ]
     end
 
     @testset "Terminal VerifyOp" begin
