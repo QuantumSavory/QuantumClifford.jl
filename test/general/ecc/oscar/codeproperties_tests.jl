@@ -41,10 +41,7 @@
             @test QuantumClifford.stab_looks_good(matrix_H, remove_redundant_rows=true)
             @test canonical_H == canonicalize!(matrix_H)
 
-            has_separate_checks =
-                which(parity_matrix_x, (typeof(code),)) !==
-                which(parity_matrix_x, (AbstractECC,))
-            if iscss(code) === true && has_separate_checks
+            if iscss(code) === true
                 Hx = parity_matrix_x(code)
                 Hz = parity_matrix_z(code)
                 @test size(Hx, 2) == size(Hz, 2) == code_n(code)
