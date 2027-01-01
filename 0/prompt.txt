@@ -1,0 +1,13 @@
+Rebase and then review for me [https://github.com/QuantumSavory/QuantumClifford.jl/pull/817](https://github.com/QuantumSavory/QuantumClifford.jl/pull/817)
+
+The goal of the PR is to change the way we run our tests, to make them run much faster on our buildkite infrastructure. The PR was structured to have as-minimal-as-possible of a diff in order to make review easier (e.g. moving file instead of editing, and editing in a minimal fashion without changing indentation).
+
+Another explicit goal is to keep things as similar as possible to QuantumSavory.jl. The main test router and the various workflow files are meant to be as similar as possible. The github CI does not need to run all the tests, but buildkite has to run everything. In particular, make sure that JET and GPU and Aqua and doctests are done in as-similar-as-possible fashion.
+
+Call out any edits that seem surprising or more significant than simply renaming the test macros or changing the router and workflow files. Especially if it seems like a test is deleted.
+
+Report how long the tests take before and after making the changes of this PR.
+
+Verify that there are no surprising changes in reported code coverage.
+
+Be careful with the fact that we are testing two separate packages here -- QuantumClifford and the QECCore package.
