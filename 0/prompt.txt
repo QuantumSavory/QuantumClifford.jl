@@ -1,0 +1,34 @@
+You are the fresh Codex session already in your assigned worktree on the verified #718 contributor head 50dc1a75. Do not create another worktree or nested session. You are delegated ONLY the local integration and commit portion of the task below. Read both specified guides and the Entire guide. Check git status, merge origin/master (dca75e36 or newer) INTO this branch, resolve the conflict by preserving exactly the four assertions verbatim on their original cases in the migrated file. Compare to original diff and master, then commit the merge, checking Entire before commit and verifying checkpoint and verbatim task per guide. If the task alone is not captured, provide diagnostics. Do not run Julia, push, or modify anything on GitHub. The coordinating agent is handling the requested validation, timings, research, independent review, any necessary follow-ups, push, PR description and remote Entire verification in parallel. Leave the worktree in place and report the commit SHA and checkpoint. The user's verbatim task follows.
+
+# Port and validate PR #718
+
+Review and finish [PR #718](https://github.com/QuantumSavory/QuantumClifford.jl/pull/718). It covers four cases from [issue #713](https://github.com/QuantumSavory/QuantumClifford.jl/issues/713). Keep this PR focused on those four. Check whether the PR description still says `Resolves #713`. If the wider audit remains open, use `Refs #713` when authorized or flag the closing reference for me.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Preserve the contributor’s work and attribution. Integrate the current PR with master locally and check its diff against the original. Update the existing PR when authorized and writable, rechecking its head before pushing. Avoid rewriting a contributor’s history. If the branch is unavailable, follow the workspace guide for a linked successor.
+
+Resolve the #817 test migration by moving the assertions into `test/general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests.jl` (repository spelling). Target the original `BivariateBicycleViaPoly` instances before `c` is reassigned to `MultivariateMulticycle`. Keep the full existing coverage intact.
+
+Verify the actual polynomials and expected distances against the referenced tables, distinguishing exact values from bounds. Check Bravyi et al. Table 3 for [[72,12,6]] and [[90,8,10]], and Wang et al. Table 1 for [[54,8,6]] and [[98,6,12]]. Compare related coverage in `bivaraite_bicycle_as_twobga_tests.jl` so the PR’s added value is clear.
+
+Use the post-#816 whole-code `distance(c, DistanceMIPAlgorithm(solver=HiGHS))` over both logical types. Measure warmed wall time per case. The default limit applies to each solve, and these cases can require 68 solves altogether. A single logical index or a timeout cannot establish the exact distance. If a case is too expensive for general CI, justify a runnable alternative using the project’s test routing. The slow suite does not automatically activate Oscar.
+
+Run the checks below on a supported Oscar host. Report per-case results, timing and any unresolved discrepancies.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests general/ecc/minimum_distance_tests
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Your thread owns the four quotient-ring assertions. A separate #713 thread owns the rest of the coverage. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
