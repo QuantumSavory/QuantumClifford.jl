@@ -1,4 +1,4 @@
-@testitem "ECC 2BGA Table II via abelian group presentations" tags=[:ecc, :ecc_bespoke_checks, :oscar_required] begin
+@testset "ECC 2BGA Table II via abelian group presentations" begin
     using HiGHS
     using JuMP
     using Hecke: GF, gens, group_algebra, quo

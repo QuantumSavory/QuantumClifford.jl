@@ -24,6 +24,7 @@ const PYTHON_PREFIX = "general/ecc/python_decoders/"
 const OSCAR_PREFIXES = ("general/oscar/", "general/ecc/oscar/")
 const OSCAR_ONLY_TESTS = (
     "general/oscar/closure_boxes_tests",
+    "general/ecc/oscar/2bga_abelian_presentation_tests",
     "general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",
     "general/ecc/oscar/d_dimensional_codes_tests",
     "general/ecc/oscar/dihedral2bga_tests",
