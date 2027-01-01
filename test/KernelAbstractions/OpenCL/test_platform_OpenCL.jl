@@ -15,7 +15,7 @@ const can_run = any(
 
     if can_run
         # TODO: Revisit this once the POCL code generation issues are resolved.
-        block_sizes = fill(256, round_count)
+        global block_sizes = fill(256, round_count)
         synchronize() = finish(queue())
         test_platform(AT, synchronize)
     end
