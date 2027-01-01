@@ -21,8 +21,8 @@ steps:
     commands:
       - echo "Julia depot path $${JULIA_DEPOT_PATH}"
       - |
-        for project in {{matrix.PROJECTS}}; do
-          julia --project="$${project}" -e 'using Pkg; Pkg.instantiate()'
+        for test_project in {{matrix.PROJECTS}}; do
+          julia --project="$${test_project}" -e 'using Pkg; Pkg.instantiate()'
         done
       - |
         if [ -n "{{matrix.CONDA_PROJECT}}" ]; then
