@@ -1,4 +1,4 @@
-## Noise Insertion
+# Constructing Noisy Circuits
 
 ```@meta
 DocTestSetup = quote
@@ -6,16 +6,13 @@ DocTestSetup = quote
 end
 ```
 
-The [`noisify`](@ref) API converts an ideal circuit into a noisy circuit by inserting [`NoiseOp`](@ref)'s at configurable locations. The original circuit remains unchanged and a new noisy circuit is returned.
+[`noisify`](@ref) inserts [`NoiseOp`](@ref) operations into a new circuit and leaves the input unchanged.
 
-Using this functionality, you can apply:
+## Simple Noise Model
 
-- A simple noise model, where the same noise is applied to all operations.
-- A structured [`CircuitNoise`](@ref) model, where different noise can be assigned to single-qubit gates, two-qubit gates, idle qubits, measurements, and reset operations.
-
-[`noisify`](@ref) does not add noise to [`VerifyOp`](@ref) or classical operations such as [`ClassicalXOR`](@ref).
-
-### Simple Noise Model
+Pass a single noise channel to apply it before one- and two-qubit gates, before measurements, and after resets.
+For a combined measurement and reset such as [`sMRZ`](@ref), the channel applies both before and after the operation.
+This form leaves idle qubits alone.
 
 ```@example noisify
 using QuantumClifford # hide
@@ -33,16 +30,11 @@ circuit = [
 noisy = noisify(circuit, PauliNoise(1e-3, 1e-3, 1e-3))
 ```
 
-This applies the same noise to all supported noise locations, including single-qubit gates, two-qubit gates, measurements, reset operations, and idle qubits.
+A [Quantikz rendering issue](https://github.com/QuantumSavory/Quantikz.jl/issues/57) can leave a gap around `Reset` in circuit diagrams.
 
+## Structured Noise Model
 
-!!! note
-    Idle noise is not inserted when using a simple noise model as shown above. To apply idle noise, use a [`CircuitNoise`](@ref)
-    configuration with the `idle_noise` field specified.
-
-### Structured Noise Model
-
-A [`CircuitNoise`](@ref) object allows different noise models to be assigned to different noise operation types.
+Use [`CircuitNoise`](@ref) to choose a different channel for each location. Omit any channel you want to disable.
 
 ```@example noisify
 noise_model = CircuitNoise(
@@ -56,16 +48,22 @@ noise_model = CircuitNoise(
 noisy_circuit = noisify(circuit, noise_model)
 ```
 
-When the `idle_noise` field of [`CircuitNoise`](@ref) is configured, idle noise is inserted on qubits that are not involved in any operation within a circuit layer.
+With `idle_noise`, each gate, measurement, or reset takes the earliest step when all its qubits are free.
+Each idle qubit gets one noise operation per waiting step, including any steps left at the end of the circuit.
+In the example above, qubit 2 waits during the Hadamard on qubit 1, so it receives idle noise before the CNOT.
 
-!!! note
-    Idle noise is only applied to qubits that are part of the circuit. Qubits that exist in the underlying stabilizer state or register but never appear in any circuit operation are not considered by [`noisify`](@ref).
+The largest qubit index used in these steps determines the circuit width.
+For example, `[sHadamard(3)]` gives idle noise to qubits 1 and 2, even if the register also has a fourth qubit.
 
-### Trajectory Simulation
+Both forms of [`noisify`](@ref) preserve existing noise operations.
+[`NoisyGate`](@ref) and [`NoisyBellMeasurement`](@ref) each take one step.
+[`NoiseOp`](@ref), [`NoiseOpAll`](@ref), [`VerifyOp`](@ref), and [`ClassicalXOR`](@ref) take no steps and do not affect the inferred circuit width.
 
-Noisy circuits generated with [`noisify`](@ref) can be simulated using the existing trajectory-based simulators provided by QuantumClifford.
+## Trajectory Simulation
 
-The following example demonstrates a noisy circuit simulated using Monte Carlo trajectories with [`mctrajectories`](@ref).
+The resulting circuit works with any QuantumClifford simulator that supports its operations.
+
+For example, use [`mctrajectories`](@ref) to simulate preparation of a Bell pair with the noise model above.
 
 ```@example noisify
 state = one(MixedDestabilizer, 2)
@@ -77,12 +75,6 @@ mc_circuit = [
     sCNOT(1,2),
     v
 ]
-
-noise_model = CircuitNoise(
-    single_qubit = PauliNoise(1e-3, 1e-3, 1e-3),
-    two_qubit = PauliNoise(1e-3, 1e-3, 1e-3),
-    measurement = PauliNoise(1e-3, 1e-3, 1e-3),
-)
 
 mc_noisy_circuit = noisify(mc_circuit, noise_model)
 
@@ -100,9 +92,5 @@ pf_circuit = [
 
 pf_noisy_circuit = noisify(pf_circuit, noise_model)
 
-register = Register(state, falses(1))
-
-pftrajectories(register, pf_noisy_circuit; trajectories=100)
+pftrajectories(pf_noisy_circuit; trajectories=100)
 ```
-
-All other simulator routines are also supported by this API

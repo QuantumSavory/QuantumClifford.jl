@@ -1,20 +1,26 @@
 """
 $TYPEDEF
-A noise model that allows different noise channels to be assigned to
-single-qubit gates, two-qubit gates, idle qubits, measurements, and reset
-operations.
+
+Configure the noise channels used by [`noisify`](@ref). Omitted keywords default
+to `nothing`, which disables noise at that location. `CircuitNoise(noise)`
+sets all channels to `noise`, including idle noise.
+
 $TYPEDFIELDS
 """
 struct CircuitNoise
-    """Noise channel applied to single-qubit gate operations."""
+    """Noise applied before a single-qubit gate."""
     single_qubit::Union{AbstractNoise,Nothing}
-    """Noise channel applied to two-qubit gate operations."""
+    """Noise applied before a two-qubit gate."""
     two_qubit::Union{AbstractNoise,Nothing}
-    """Noise channel applied to qubits that are idle during a circuit layer."""
+    """
+    Noise applied once per idle step to each qubit in `1:n`, where `n` is the
+    largest index used by an operation that takes a step. Higher qubit indices
+    are ignored even if the register is larger.
+    """
     idle_noise::Union{AbstractNoise,Nothing}
-    """Noise channel applied to measurement operations."""
+    """Noise applied before a measurement."""
     measurement::Union{AbstractNoise,Nothing}
-    """Noise channel applied to reset operations."""
+    """Noise applied after a reset."""
     reset::Union{AbstractNoise,Nothing}
 end
 

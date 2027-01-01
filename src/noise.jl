@@ -56,7 +56,11 @@ end
 DepolarizationNoise(p::Integer) = DepolarizationNoise(float(p))
 DepolarizationNoise(; two_qubit_error_probability) = DepolarizationNoise(two_qubit_error_probability * 16 / 15)
 
-"""Pauli noise model with probabilities `px`, `py`, and `pz` respectively for the three types of Pauli errors."""
+"""
+    PauliNoise(px, py, pz)
+
+Pauli noise model with probabilities `px`, `py`, and `pz` for X, Y, and Z errors, respectively.
+"""
 struct PauliNoise{T} <: AbstractNoise
     px::T
     py::T

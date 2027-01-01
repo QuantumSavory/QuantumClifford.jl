@@ -7,6 +7,7 @@
 
 ## Unreleased
 
+- Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
 
@@ -16,11 +17,6 @@
 - Raise minimum dependency versions to fix tensor product arity and dependency warnings on Julia 1.12.
 - Correct manual examples for random Pauli operators and subsystem permutation.
 - Clarify how to reconstruct the input stabilizer from the gates returned by `graphstate`.
-
-## v0.11.8 - 2026-12-10
-
-- Add the `noisify` API, providing a unified interface for applying gate, measurement, reset, and idle noise to quantum circuits.
-- Add the `CircuitNoise` configuration object, replacing the previous noise dispatch interface.
 
 ## v0.11.8 - 2026-09-05
 
