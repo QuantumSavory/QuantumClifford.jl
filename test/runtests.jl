@@ -65,8 +65,10 @@ else
             !startswith(name, PYTHON_PREFIX)
         end
     end
-    if DOWNGRADE_TEST
+    if !isempty(VERSION.prerelease) || DOWNGRADE_TEST
         delete!(testsuite, "general/aqua_tests")
+    end
+    if DOWNGRADE_TEST
         delete!(testsuite, "general/oscar/doctests_tests")
     end
     if !(Sys.islinux() && Int === Int64)
@@ -116,6 +118,7 @@ else
         args;
         testsuite,
         test_worker,
+        serial = ["general/aqua_tests"],
         exeflags = WORKER_FLAGS,
         # Documenter evaluates manual page metadata in Main, including without Oscar.
         init_worker_code = :(import QuantumClifford),
