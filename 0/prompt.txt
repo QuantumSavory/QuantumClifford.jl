@@ -1,0 +1,40 @@
+You are the fresh Codex session already in your assigned worktree /home/stefan/.codex/worktrees/qc853-01a2d3ad/QuantumClifford.jl. Do not create another worktree or spawn another codex exec. Read /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md and /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md first. You own the worktree edits, root instantiation, reproducer, red and green focused regression tests in ParallelTestRunner, changelog and commits with Entire prompt/checkpoint verification. Log tests under /tmp/qc853-01a2d3ad. The coordinating session has checked GitHub (no live fix, master dca75e36), and handles independent review, broader test runs including the whole python_decoders prefix, duplicate recheck, push, PR, and verification on GitHub. Do not push or open a PR yourself. Keep JULIA_NUM_PRECOMPILE_TASKS=1 JULIA_NUM_THREADS=2. Report focused results and commit hashes when ready. Original task follows verbatim.
+
+# Fix #853 in both Python belief-propagation constructors
+
+Resolve [issue #853](https://github.com/QuantumSavory/QuantumClifford.jl/issues/853). A contributor volunteered in the thread. Check for a live fix first and work from it if one exists. Avoid creating a duplicate PR.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Start with the issue’s `BivariateBicycleViaCirculantMat` reproducer.
+
+```julia
+using QuantumClifford, QuantumClifford.ECC
+import PyQDecoders, PythonCall
+bb72 = BivariateBicycleViaCirculantMat(6, 6,
+    [(:x, 3), (:y, 1), (:y, 2)], [(:y, 3), (:x, 1), (:x, 2)])
+evaluate_decoder(PyBeliefPropOSDecoder(bb72; errorrate=0.01), CommutationCheckECCSetup(0.01), 100)
+```
+
+In `ext/QuantumCliffordPyQDecodersExt`, both `PyBeliefPropDecoder` and `PyBeliefPropOSDecoder` reinterpret integer storage as bytes. A 36 × 72 Int64 matrix becomes 288 × 72. Write a failing integration test first. Preserve matrix dimensions and binary values when converting X and Z checks to the form expected by the Python decoder. Confirm the behavior for Boolean inputs and any supported sparse or wrapped matrices. Keep #815’s Python guard intact.
+
+Exercise both backends with the integer code and an equivalent Boolean CSS code. Check expected syndrome and correction lengths, compare deterministic results on the same nonzero syndrome in matching check order, and run the original `evaluate_decoder` path with `CommutationCheckECCSetup`. Avoid assertions about random failure rates or successful correction of every error.
+
+Put the regression in a discovered `test/general/ecc/python_decoders/*_tests.jl` file outside any unconditionally skipped BP loop. Include the concurrency test. Report the before and after dimensions and the original failure.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/python_decoders
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Limit changes to the integer-input bug and its coverage. Other threads own decoder API and performance work. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
