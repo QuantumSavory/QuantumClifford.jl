@@ -5,7 +5,7 @@
 
     import LDPCDecoders
 
-    include("../test_ecc_base.jl")
+    include("test_ecc_base.jl")
 
     @testset "table decoder, good for small codes" begin
         codes = [

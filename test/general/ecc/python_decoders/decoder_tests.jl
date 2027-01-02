@@ -6,7 +6,7 @@
     import PyQDecoders
     import PyTesseractDecoder
 
-    include("../test_ecc_base.jl")
+    include("../generic/test_ecc_base.jl")
 
     @testset "Specialized batch decoding" begin
         using QuantumClifford.ECC: batchdecode, batchdecode!, decode, decode!

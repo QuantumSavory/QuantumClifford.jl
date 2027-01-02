@@ -5,7 +5,7 @@
     using QuantumClifford
     using QuantumClifford.ECC
 
-    include("../test_ecc_base.jl")
+    include("test_ecc_base.jl")
 
     all_codes = all_testable_code_instances()
 

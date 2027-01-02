@@ -11,6 +11,8 @@ The standard selectors are:
 - `KernelAbstractions/ROCm`
 - `KernelAbstractions/OpenCL`
 
+Tests under `oscar/` require Oscar. Tests under `generic/` run with or without Oscar. The runner uses the Oscar project for both groups when supported.
+
 Instantiate the root workspace first so that the tests use the local QECCore. The runner prepares the standalone projects required by the selected tests. Workers inherit the parent Julia thread count. CI uses two threads per process.
 
 ```sh
@@ -25,6 +27,7 @@ julia --project=test test/runtests.jl general
 julia --project=test test/runtests.jl slow
 julia --project=test test/runtests.jl jet
 julia --project=test test/runtests.jl general/ecc
+julia --project=test test/runtests.jl general/ecc/generic
 ```
 
 GPU groups must run serially because each file owns its backend worker:
