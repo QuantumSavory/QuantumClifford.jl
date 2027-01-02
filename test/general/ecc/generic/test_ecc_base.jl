@@ -239,10 +239,6 @@ b_gb₃ = 1 + x^6
 c_gb₃ = GeneralizedBicycle(a_gb₃, a_gb₃, l_gb₃)
 p_gb₃ = one(R) + x
 
-# Add some codes that require Oscar, hence do not work on Windows
-
-test_twobga_codes = []
-
 # La-cross code polynomial
 F = GF(2)
 R, x = polynomial_ring(F, "x")
@@ -288,7 +284,7 @@ const code_instance_args = Dict(
     :CSS => (c -> (parity_matrix_x(c), parity_matrix_z(c))).([Shor9(), Steane7(), Toric(4, 4)]),
     :Concat => [(Perfect5(), Perfect5()), (Perfect5(), Steane7()), (Steane7(), Cleve8()), (Toric(2, 2), Shor9())],
     :CircuitCode => random_circuit_code_args,
-    :LPCode => (c -> (c.A, c.B)).(vcat(LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes, test_hcubic_codes, test_twobga_codes, test_honeycomb_color_codes, test_nonabelian_codes, other_lifted_product_codes)),
+    :LPCode => (c -> (c.A, c.B)).(vcat(LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes, test_hcubic_codes, test_honeycomb_color_codes, test_nonabelian_codes, other_lifted_product_codes)),
     :QuantumReedMuller => [(3,), (4,), (5,)],
     :Triangular488 => [(3,), (5,), (7,), (9,), (11,)],
     :Triangular666 => [(3,), (5,), (7,), (9,), (11,)],
@@ -312,14 +308,14 @@ if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
   polynomial_ring, matrix, GF, transpose, laurent_polynomial_ring, ideal
   function load_oscar_codes()
     #@info "Add group theoretic codes requiring Oscar"
-    # [[72, 8, 9]] 2BGA code taken from Table I Block 1 of [lin2024quantum](@cite)
+    # Cyclic [[72, 8, 9]] 2BGA code taken from Table I Block 1 of [lin2024quantum](@cite)
     F = free_group(["r"])
     r = gens(F)[1]
     G, = quo(F, [r^36])
     GA = group_algebra(GF(2), G)
     r = gens(G)[1]
     a = [one(G), r^28]
-    b = [one(G), r, r^18, r^12, r^29, r^14]
+    b = [one(G), r^9, r^18, r^12, r^29, r^14]
     t1b1 = twobga_from_fp_group(a, b, GA)
 
     # [[54, 6, 9]] 2BGA code taken from Table I Block 3 of [lin2024quantum](@cite)
@@ -418,7 +414,9 @@ if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
     b = [one(G), s*r^3, s*r^6, r^4, s*r^7, s*r^2]
     nonabel4 = twobga_from_fp_group(a, b, GA)
 
-    append!(test_twobga_codes, [t1b1, t1b3, tb21, tb22, dprod1, dprod2, nonabel1, nonabel2, nonabel3, nonabel4])
+    append!(code_instance_args[:LPCode],
+        ((c.A, c.B) for c in (t1b1, t1b3, tb21, tb22, dprod1, dprod2,
+                              nonabel1, nonabel2, nonabel3, nonabel4)))
 
     # Homological Product Codes
     # [[117, 9, 4]] from [xu2024fastparallelizablelogicalcomputation](@cite)
