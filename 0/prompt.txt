@@ -1,0 +1,40 @@
+You are already in the assigned worktree at /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc798-01a2d4b4 (physical path /home/stefan/.codex/worktrees/qc798-01a2d4b4/QuantumClifford.jl). Use it directly. Do not recurse. The original diff and history are recorded in /tmp/qc798-01a2d4b4/798.patch, /tmp/qc798-01a2d4b4/402.patch and /tmp/qc798-01a2d4b4/provenance. The following is the complete verbatim task.
+
+# Review #798 and its predecessor #402
+
+Review https://github.com/QuantumSavory/QuantumClifford.jl/pull/798 privately for me. This replaces the earlier dihedral semidirect-product tests in #402. The starting head observed was 2c21d35a. Check the live head again. Keep this assignment to review and local test migration. Do not push, post a review or comment, change a draft or branch on GitHub, open a replacement PR, merge or close anything. Leave the local integration available for inspection.
+
+## Workspace and verification
+
+This is a single assignment in QuantumSavory/QuantumClifford.jl. Read the following guides before working.
+
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/.agents/docs/entire.md
+
+Use gh for live GitHub state and fetch origin/master from /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/QuantumClifford.jl. Recheck the current head, relevant discussion and any superseding work before proceeding. Use your own fresh worktree under /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/ with a unique Krastanov/<agent name>/ branch. Check status before editing and leave the primary checkout and all other worktrees untouched. If you are already in the assigned worktree, use it directly and do not recurse. Otherwise start the guide's fresh worktree session with the following command, passing this complete prompt verbatim on stdin and indicating that the session is in its assigned worktree. Monitor it to completion and return the result here.
+
+```sh
+codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"' -
+```
+
+Read test/README.md and test/runtests.jl. Instantiate the root workspace to use local QECCore. Use JULIA_NUM_THREADS=2 and limit precompilation and ParallelTestRunner workers while the other assignments run. Confirm discovery and actual execution separately. Start with these commands and follow with focused selectors and the relevant broader suite. Report skips, failures, versions, head SHAs and the exact test commands used. Do not count a skipped or undiscovered file as passing.
+
+```sh
+export JULIA_NUM_THREADS=2 JULIA_NUM_PRECOMPILE_TASKS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl --list
+```
+
+## How to review
+
+First address the switch to ParallelTestRunner in #817. Record the original PR diff against its merge base and its provenance, then integrate the work locally on fresh origin/master, preserving attribution and current tests. Use one subagent for local integration and test migration in the assigned worktree and a separate independent read-only reviewer for correctness. Give the latter the original diff, local migration and source references. Allow only one writer at a time. Avoid nested worktree creation. Distinguish original problems, changes required by master and consequences of your reconstruction. Keep any experimental fixes separate so they cannot mask findings.
+
+Use the root suite's @testset conventions. Confirm that migrated tests appear in --list and assert the intended examples, including any applicable downgrade and optional-dependency exclusions. Run `julia --project=test test/runtests.jl --jobs=1 <selector>` with each relevant prefix, followed by appropriate broader tests. Use the separate QECCore TestItemRunner only if needed. Compare CI cost with existing tests. Report any substantive behavior changes, breaking changes, duplication, missing coverage or nonidiomatic Julia. Return prioritized findings with file and line links, reproducible evidence, the smallest coherent corrections and a verdict on whether to keep, revise, merge after migration, or retire this PR. Include the worktree path and review git diff and status.
+
+## Checks specific to #798
+
+- Trace [the Oscar request](https://github.com/QuantumSavory/QuantumClifford.jl/pull/402#issuecomment-3702936977) and [the maintainer handoff](https://github.com/QuantumSavory/QuantumClifford.jl/pull/402#issuecomment-5381886828). Identify what is inherited, what #798 repairs, and what has landed separately in #797 and #406. Compare with [Lin and Pryadko, Table III](https://arxiv.org/pdf/2306.16400#page=19).
+- Port test/test_ecc_dihedral_semidirect_products.jl locally, for example to test/general/ecc/oscar/dihedral_semidirect_products_tests.jl. For new Oscar-only files use test/general/ecc/oscar/*_tests.jl and check the OSCAR_ONLY_TESTS registration in test/runtests.jl. Verify that the Oscar environment is selected and that unsupported configurations exclude the tests. A green run without this file is insufficient. Compare with and run general/ecc/oscar/dihedral2bga_tests. Keep its coverage intact.
+- Check all 18 reported rows, the orientation of the action, the mapping of each factor into the semidirect product, generator orders, inversion, group order, support products, code dimensions, and the [[64,16,4]] correction. Compare against the existing presentation-based tests in a common basis or via a justified relabeling. Verify the public two_block_group_algebra_code API and avoid assumptions about basis enumeration or concrete Oscar types.
+- Independently try the m=6 [[24,8,3]] example and test the claim that selecting generators by the legacy basis positions gave distance 2 instead of 3. Verify the representative assertion detects the error and assess what evidence is necessary beyond existing Table III solves. Evaluate runtime, duplicated support definitions and whether the two constructions provide meaningful independent coverage.
