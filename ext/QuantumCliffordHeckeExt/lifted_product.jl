@@ -394,19 +394,32 @@ julia> code_n(c), code_k(c), distance(c, DistanceMIPAlgorithm(solver=HiGHS))
 (108, 12, 6)
 ```
 
-### A small group and its presentation
+### Small Groups
 
-Consider the [[72, 8, 9]] code in the fourth block of Table I of [lin2024quantum](@cite).
-Its two polynomials use the generators of the nonabelian group
-`⟨s, r | s⁴ = r⁹ = 1, s⁻¹rs = r⁻¹⟩`. This [presentation](https://en.wikipedia.org/wiki/Presentation_of_a_group)
-specifies generators and their defining relations. The small-group ID `(36, 1)`
-identifies the group up to isomorphism, but does not tell us which elements to use
-for `s` and `r`. Substituting different generators can change the code.
+Two-block group algebra codes are defined by specifying polynomials made out of group
+generators (hence the "group algebra" in the name). It is not sufficient to just
+pick a group. Rather, you need specific choices for the generators, usually done by
+specifying a ["group presentation"](https://en.wikipedia.org/wiki/Presentation_of_a_group).
 
-With Hecke alone we can look up the group and check the generators before
-forming the polynomials. We pass `DB` explicitly because Oscar adds a more
-specific two-integer method to the same `small_group` function. That method
-can return a different generating set even when called as `Hecke.small_group`.
+A "group presentation" is a set of generators together with a list of relations obeyed
+by these generators. The `Oscar` package has the tooling necessary to define such
+presentations succinctly and directly via finitely presented groups, but it is a rather
+heavy package. The much lighter package `Hecke` provides for an easy way to get sets of
+generators for many "small groups", but we need to verify which set of generators obeys
+the relations we want (as there can be many different sets of generators for the same
+group) — nonetheless, if we manually confirm the relations, we can use `Hecke` directly.
+
+Below we show how you can use the lighter package `Hecke` to pick one of the pre-defined
+"small groups" in it. However, as we mentioned, it is important to verify that the set of
+generators you get is actually the one obeying the relations specific to the presentation
+we want. The code in this example is from the fourth block of Table I of [lin2024quantum](@cite).
+
+#### Example
+
+Here is an example of a `[[72, 8, 9]]` non-abelian 2BGA code with presentation `⟨s, r | s⁴ = r⁹ = 1, s⁻¹rs = r⁻¹⟩`.
+The small-group ID `(36, 1)` identifies the group up to isomorphism, but does not
+tell us which elements to use for `s` and `r`. Substituting different generators
+can change the code.
 
 ```jldoctest smallgroup
 julia> using QuantumClifford.ECC; import Hecke
@@ -431,6 +444,15 @@ julia> c = two_block_group_algebra_code(a, b);
 julia> code_n(c), code_k(c)
 (72, 8)
 ```
+
+!!! danger
+    When both `Oscar` and `Hecke` are imported, `Oscar`'s `small_group` implementation
+    takes precedence for two integer arguments without the `DB` keyword. This matters
+    even when using `Hecke.small_group`, as `Oscar` adds a more specific method to the
+    same function. For `(36, 1)`, `Oscar`'s implementation yields a `PcGroup` with a
+    potentially different set of generators that may not satisfy the group presentation.
+    To get a `MultTableGroup`, we recommend either working without `Oscar` or explicitly
+    invoking `Hecke`'s implementation through `DB=Hecke.DefaultSmallGroupDB()`.
 
 To compare the two constructions, label the basis of each group algebra by
 the same 36 words `s^i*r^j`. Reorder the check rows and both blocks of qubit
