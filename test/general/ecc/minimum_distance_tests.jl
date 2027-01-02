@@ -3,8 +3,34 @@
     using JuMP
     using HiGHS
     using Hecke: group_algebra, GF, abelian_group, gens
+    using QECCore: Shor9, QuantumReedMuller, Perfect5, Cleve8, Gottesman, DelfosseReichardt823
+    using QuantumClifford: comm
     using QuantumClifford.ECC: two_block_group_algebra_code, generalized_bicycle_code_as_2bga,
-        Steane7, Surface, Toric, code_k, code_n, distance, DistanceMIPAlgorithm
+        Steane7, Surface, Toric, code_k, code_n, distance, DistanceMIPAlgorithm,
+        parity_checks, isdegenerate, faults_matrix
+
+    @testset "Distance-three CSS codes" for c in (Shor9(), QuantumReedMuller(4))
+        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 3
+    end
+
+    @testset "Distance-three non-CSS codes" for (c, logical) in (
+        (Perfect5(), P"XX_Z_"),
+        (Cleve8(), P"XY_Z____"),
+        (Gottesman(4), P"XY_Z____________"),
+        (DelfosseReichardt823(1), P"XYZ_____"),
+        (DelfosseReichardt823(2), P"XYZ_____________"),
+    )
+        n = code_n(c)
+        checks = parity_checks(c)
+        # Distinct syndromes, including the identity, rule out weights one and two.
+        errors = [op(n, i) for op in (single_x, single_y, single_z) for i in 1:n]
+        push!(errors, zero(PauliOperator, n))
+        @test !isdegenerate(checks, errors)
+        # Each weight-three witness has zero syndrome and flips a logical observable.
+        @test count(xbit(logical) .| zbit(logical)) == 3
+        @test iszero(comm(checks, logical))
+        @test any(isodd, faults_matrix(checks) * stab_to_gf2(logical))
+    end
 
     @testset "MIP solution summaries" begin
         alg = DistanceMIPAlgorithm(solver=HiGHS, opt_summary=true)
