@@ -1,4 +1,4 @@
-@testitem "CirculantBivariateBicycle" begin
+@testset "CirculantBivariateBicycle" begin
     @static if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
                !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11"
         using QECCore

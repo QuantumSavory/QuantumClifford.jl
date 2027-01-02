@@ -1,4 +1,4 @@
-@testitem "Doctests" tags=[:doctests] begin
+@testset "Doctests" begin
     using Documenter
     using QECCore
     using QuantumClifford
@@ -6,14 +6,11 @@
     extensions = []
 
     import Nemo
-    const QECCoreNemoExt = Base.get_extension(QECCore, :QECCoreNemoExt)
-    push!(extensions, QECCoreNemoExt)
+    push!(extensions, Base.get_extension(QECCore, :QECCoreNemoExt))
 
-    @static if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
-               !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11"
-        import Oscar
-        const QECCoreOscarExt = Base.get_extension(QECCore, :QECCoreOscarExt)
-        push!(extensions, QECCoreOscarExt)
+    oscar_ext = Base.get_extension(QECCore, :QECCoreOscarExt)
+    if !isnothing(oscar_ext)
+        push!(extensions, oscar_ext)
     end
 
     ENV["LINES"] = 80    # for forcing `displaysize(io)` to be big enough
@@ -25,5 +22,4 @@
             doctestfilters
             #fix=true
            )
-    # TODO failures in VSCode related to https://github.com/julia-vscode/TestItemRunner.jl/issues/49
 end

@@ -1,4 +1,4 @@
-@testitem "CSS" begin
+@testset "CSS" begin
     using Test
     using QECCore
 

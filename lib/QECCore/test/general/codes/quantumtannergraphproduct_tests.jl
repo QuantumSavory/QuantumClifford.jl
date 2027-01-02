@@ -1,4 +1,4 @@
-@testitem "Quantum Tanner Graph Codes" begin
+@testset "Quantum Tanner Graph Codes" begin
 
     using Random
     using Graphs

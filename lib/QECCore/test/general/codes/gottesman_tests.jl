@@ -1,4 +1,4 @@
-@testitem "Gottesman codes should correct all single-qubit errors" begin
+@testset "Gottesman codes should correct all single-qubit errors" begin
     using QECCore
     using Test
     import QuantumClifford: single_x, single_y, single_z, comm, nqubits

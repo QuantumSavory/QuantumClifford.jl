@@ -1,4 +1,4 @@
-@testitem "Cleve8" begin
+@testset "Cleve8" begin
     using Test
     using QECCore
 

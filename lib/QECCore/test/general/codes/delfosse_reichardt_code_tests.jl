@@ -1,4 +1,4 @@
-@testitem "Generalized Delfosse-Reichardt code" begin
+@testset "Generalized Delfosse-Reichardt code" begin
 
     using JuMP
     using HiGHS

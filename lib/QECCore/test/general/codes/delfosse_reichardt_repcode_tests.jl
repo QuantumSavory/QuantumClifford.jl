@@ -1,4 +1,4 @@
-@testitem "[[4p, 2(p − 2), 4]] Delfosse-Reichardt RepCode" begin
+@testset "[[4p, 2(p − 2), 4]] Delfosse-Reichardt RepCode" begin
 
     using JuMP
     using HiGHS

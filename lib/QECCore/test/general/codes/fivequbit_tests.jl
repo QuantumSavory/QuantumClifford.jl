@@ -1,4 +1,4 @@
-@testitem "Perfect5" begin
+@testset "Perfect5" begin
     using Test
     using QECCore
 

@@ -1,4 +1,4 @@
-@testitem "ECC Golay" begin
+@testset "ECC Golay" begin
     using QECCore.LinearAlgebra
     using QECCore
     using QECCore: generator
