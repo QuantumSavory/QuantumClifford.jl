@@ -114,7 +114,7 @@ end
 @testset "JET optimization: table decoders" begin
     using JET
     using QuantumClifford
-    using QuantumClifford.ECC: CSSTableDecoder, CommutationCheckECCSetup, Shor9, Steane7, TableDecoder, evaluate_decoder
+    using QuantumClifford.ECC: CSSTableDecoder, CommutationCheckECCSetup, Shor9, Steane7, TableDecoder, batchdecode!, decode!, evaluate_decoder
     using Test
 
     table_decoder = TableDecoder(Shor9())
@@ -148,6 +148,13 @@ end
     )
     @test typeof(table_from_fields) === typeof(table_decoder)
     @test typeof(css_from_fields) === typeof(css_table_decoder)
+
+    for (decoder, width) in ((table_decoder, 18), (css_table_decoder, 14), (css_table_decoder.tabledecoderx, 7))
+        syndrome = zeros(Bool, decoder.s)
+        samples = zeros(Bool, 32, decoder.s)
+        JET.@test_opt target_modules=(QuantumClifford.ECC,) decode!(zeros(Bool, width), decoder, syndrome)
+        JET.@test_opt target_modules=(QuantumClifford.ECC,) batchdecode!(zeros(Bool, 32, width), decoder, samples)
+    end
 
     setup = CommutationCheckECCSetup(0.001)
     JET.@test_opt target_modules=(QuantumClifford, QuantumClifford.ECC) evaluate_decoder(table_decoder, setup, 32)
