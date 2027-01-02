@@ -1,0 +1,101 @@
+You are in your fresh assigned worktree at /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc-2bga-lyra-1564/QuantumClifford.jl. Use this checkout directly, without recursion. You own implementation, checks, commits, Entire capture, upstream PR, and independent subagent review. Work only in this checkout. Use /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc-2bga-lyra-1564/checks outside Git for test logs, commands and any probes. User prompt is saved verbatim as ../checks/prompt.txt for capture verification. Please open the PR as soon as changes are ready per guides even while slow tests continue, and leave a brief test report in ../checks with exact commands and cost measurements. Workspace guides are /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md, /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md, /home/stefan/Documents/ScratchSpace/julia_open_source_work/.agents/docs/entire.md. The user's complete task follows verbatim (backslashes and HTML entities are chat formatting).
+
+Let's actually create a new PR to fix the detected issues on master. We have independently closed this PR as not too important. Please prepare a PR based on the plan you already suggested:
+\
+\# Fix two pre-existing 2BGA test coverage bugs on master\
+\
+Repository: QuantumSavory/QuantumClifford.jl\
+\
+Two pre-existing problems were discovered during a private review of #390. Fix them independently of that PR. Do not modify #390 or its branch.\
+\
+\## Workflow\
+\
+Read and follow these guides before starting:\
+\
+\- /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md\
+\- /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md\
+\- /home/stefan/Documents/ScratchSpace/julia_open_source_work/.agents/docs/entire.md\
+\
+Fetch fresh origin/master, check for superseding work, and use a fresh worktree and assigned Codex session as prescribed by the guides. Leave other worktrees untouched.\
+\
+\## Problem 1 — Incorrect cyclic 2BGA fixture\
+\
+In test/general/ecc/test_ecc_base.jl, around lines 314–322, the cyclic [[72,8,9]] example from Lin and Pryadko, Table I, Block 1, contains an incorrect exponent.\
+\
+Current:\
+&#x20;   b = [one(G), r, r^18, r^12, r^29, r^14]\
+\
+Correct:\
+&#x20;   b = [one(G), r^9, r^18, r^12, r^29, r^14]\
+\
+Reference: https\://arxiv.org/pdf/2306.16400#page=12\
+\
+The existing test/general/ecc/small_groups_tests.jl from #406 already uses the correct exponent.\
+\
+The previous review independently verified that both constructions have n=72 and k=8 and satisfy CSS commutation, but the incorrect construction has distance 8 while the correct construction has distance 9.\
+\
+Correct the fixture and add an appropriate inexpensive regression check. Consider comparing the actual X and Z parity matrices against the existing Hecke construction under a common basis. Avoid duplicating expensive distance solves or introducing redundant fixture definitions.\
+\
+Distinguish this cyclic example from the nonabelian 72-qubit examples with identical parameters.\
+\
+\## Problem 2 — Ten Oscar fixtures silently escape generic testing\
+\
+Inspect test/general/ecc/test_ecc_base.jl holistically, particularly:\
+\
+\- Around line 243, test_twobga_codes is initialized empty.\
+\- Around line 290, code_instance_args[:LPCode] is constructed using vcat and broadcast while test_twobga_codes is still empty.\
+\- Around line 420, load_oscar_codes() populates test_twobga_codes with ten codes.\
+\- Around lines 608–645, the dictionary merge and all_testable_code_instances() do not incorporate these subsequently added codes.\
+\
+The previous review confirmed at runtime that zero of the ten Oscar 2BGA fixtures were present in the 28 LPCode argument pairs.\
+\
+Fix the initialization or registration order so the intended fixtures genuinely participate in generic testing when Oscar is available.\
+\
+Investigate whether other fixture families suffer from the same initialization-order problem. Keep the scope focused on demonstrated bugs.\
+\
+Evaluate alternative implementations with subagents. Prefer the simplest coherent solution that avoids duplication, unnecessary mutation, and fragile initialization dependencies.\
+\
+\## Testing and acceptance criteria\
+\
+Read test/README.md and test/runtests.jl. Account for the ParallelTestRunner migration in #817.\
+\
+Start with:\
+\
+&#x20;   export JULIA_NUM_THREADS=2 JULIA_NUM_PRECOMPILE_TASKS=2\
+&#x20;   julia --project=. -e 'using Pkg; Pkg.instantiate()'\
+&#x20;   julia --project=test test/runtests.jl --list\
+\
+Write regression tests before implementation where practical.\
+\
+Verify that:\
+\
+\- The corrected cyclic fixture represents the intended paper construction.\
+\- All intended Oscar 2BGA fixtures reach the generic code-instance iterator exactly once.\
+\- The previously existing fixtures remain covered.\
+\- Oscar-free and downgrade configurations continue to work.\
+\- Regression tests check meaningful behavior rather than hardcoding incidental aggregate fixture counts.\
+\- Newly exercised fixtures do not reveal additional correctness problems that are silently ignored or excluded.\
+\
+Identify every relevant consumer of test_ecc_base.jl. Run focused selectors with --jobs=1, followed by the relevant broader suite. Pay particular attention to code properties, encoding, syndrome, decoder and lifted-product tests.\
+\
+Measure the CI cost of activating these ten fixtures across generic test consumers. If some consumers become prohibitively expensive, investigate the existing test-selection and size-filtering conventions before deciding how to handle them. Do not silently weaken coverage.\
+\
+Confirm actual execution separately from discovery. Report failures, skips and exact commands.\
+\
+\## Existing investigation\
+\
+The private review, diagnostic scripts, matrix comparisons and distance verification are available at:\
+\
+/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc390-lyra-1564/review/README.md\
+\
+Use these as read-only references. Do not reuse or modify that worktree.\
+\
+\## Delivery\
+\
+Make the smallest maintainable test-only change. Keep the fixture correction and coverage restoration in separate, reviewable commits where appropriate.\
+\
+Have an independent subagent review the final diff for correctness, simplicity and unintended CI cost.\
+\
+Follow the workspace's Entire capture and PR workflow. Open a minimal upstream PR for these fixes. No changelog entry is necessary for test-only changes.\
+\
+Report the PR link, root causes, coverage restored, test results, CI cost implications and any remaining concerns.\
