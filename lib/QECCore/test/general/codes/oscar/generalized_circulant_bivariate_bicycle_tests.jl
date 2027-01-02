@@ -95,7 +95,7 @@
             @test n == nₛ == case.expected_n && k == kₛ == case.expected_k
             @test stab_looks_good(stab, remove_redundant_rows=true)
             Hxᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
-            Hzᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
+            Hzᵣ = rank(matrix(GF(2), parity_matrix_z(c)))
             @test bivariate_bicycle_code_k(c) == case.expected_k == code_k(c) == 2*c.l*c.m - 2*Hxᵣ == 2*c.l*c.m - 2*Hzᵣ
             # Both A and B are matrices where each row and column has exactly three non-zero entries when using 3-term polynomial representation.
             Hx = parity_matrix_x(c)
@@ -171,7 +171,7 @@
             @test n == nₛ == case.expected_n && k == kₛ == case.expected_k
             @test stab_looks_good(stab, remove_redundant_rows=true)
             Hxᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
-            Hzᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
+            Hzᵣ = rank(matrix(GF(2), parity_matrix_z(c)))
             @test bivariate_bicycle_code_k(c) == case.expected_k == code_k(c) == 2*c.l*c.m - 2*Hxᵣ == 2*c.l*c.m - 2*Hzᵣ
             # Both A and B are matrices where each row and column has exactly three non-zero entries when using 3-term polynomial representation.
             Hx = parity_matrix_x(c)
@@ -299,7 +299,7 @@
             @test computed_rank == n - k && computed_rank == nₛ - kₛ && n == nₛ && k == kₛ
             @test stab_looks_good(stab, remove_redundant_rows=true)
             Hxᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
-            Hzᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
+            Hzᵣ = rank(matrix(GF(2), parity_matrix_z(c)))
             @test bivariate_bicycle_code_k(c) == case.expected_k == code_k(c) == 2*c.l*c.m - 2*Hxᵣ == 2*c.l*c.m - 2*Hzᵣ
             # Both A and B are matrices where each row and column has exactly three non-zero entries when using 3-term polynomial representation.
             Hx = parity_matrix_x(c)
@@ -329,7 +329,7 @@
         @test computed_rank == n - k && computed_rank == nₛ - kₛ && n == nₛ && k == kₛ
         @test stab_looks_good(stab, remove_redundant_rows=true)
         Hxᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
-        Hzᵣ = rank(matrix(GF(2), parity_matrix_x(c)))
+        Hzᵣ = rank(matrix(GF(2), parity_matrix_z(c)))
         @test bivariate_bicycle_code_k(c) == code_k(c) == 2*c.l*c.m - 2*Hxᵣ == 2*c.l*c.m - 2*Hzᵣ
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
