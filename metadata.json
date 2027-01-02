@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBA4X2S2115N3K0E95NYDPJM",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/qc718-rebase-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests.jl",
+    "test/general/ecc/oscar/bivariate_bicycle_cases.jl",
+    "test/slow/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 16656,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 599129,
+    "output_tokens": 3671,
+    "api_call_count": 11,
+    "subagent_tokens": {
+      "input_tokens": 21673,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 245992,
+      "output_tokens": 471,
+      "api_call_count": 4
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
