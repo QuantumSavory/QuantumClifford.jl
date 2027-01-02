@@ -1,0 +1,72 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBADR7VRHKYH21YYCMY9YD0T",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/qeccore-ptr-01a2d4d5",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/CI.yml",
+    ".github/workflows/DowngradeSublibraries.yml",
+    "lib/QECCore/test/Project.toml",
+    "lib/QECCore/test/general/aqua_tests.jl",
+    "lib/QECCore/test/general/codes/bch_tests.jl",
+    "lib/QECCore/test/general/codes/clevecode_tests.jl",
+    "lib/QECCore/test/general/codes/color_codes_tests.jl",
+    "lib/QECCore/test/general/codes/css_tests.jl",
+    "lib/QECCore/test/general/codes/delfosse_reichardt_823_code_tests.jl",
+    "lib/QECCore/test/general/codes/delfosse_reichardt_code_tests.jl",
+    "lib/QECCore/test/general/codes/delfosse_reichardt_repcode_tests.jl",
+    "lib/QECCore/test/general/codes/fivequbit_tests.jl",
+    "lib/QECCore/test/general/codes/gallager_tests.jl",
+    "lib/QECCore/test/general/codes/golay_tests.jl",
+    "lib/QECCore/test/general/codes/goppa_tests.jl",
+    "lib/QECCore/test/general/codes/gottesman_tests.jl",
+    "lib/QECCore/test/general/codes/hamming_tests.jl",
+    "lib/QECCore/test/general/codes/oscar/generalized_circulant_bivariate_bicycle_tests.jl",
+    "lib/QECCore/test/general/codes/quantumreedmuller_tests.jl",
+    "lib/QECCore/test/general/codes/quantumtannergraphproduct_tests.jl",
+    "lib/QECCore/test/general/codes/reedmuller_tests.jl",
+    "lib/QECCore/test/general/codes/repetition_tests.jl",
+    "lib/QECCore/test/general/codes/shorcode_tests.jl",
+    "lib/QECCore/test/general/codes/steanecode_tests.jl",
+    "lib/QECCore/test/general/codes/surfacecode_tests.jl",
+    "lib/QECCore/test/general/codes/tillichzemor_tests.jl",
+    "lib/QECCore/test/general/codes/toric_tests.jl",
+    "lib/QECCore/test/general/oscar/doctests_tests.jl",
+    "lib/QECCore/test/jet_tests.jl",
+    "lib/QECCore/test/projects/jet/Project.toml",
+    "lib/QECCore/test/projects/oscar/Project.toml",
+    "lib/QECCore/test/runtests.jl",
+    "lib/QECCore/test/test_codes.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 35044,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 847520,
+    "output_tokens": 8854,
+    "api_call_count": 15
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
