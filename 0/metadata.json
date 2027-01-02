@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBABNHMQMZ75ND7VRCPHK2KT",
+  "session_id": "01a2d4b5-dd68-7af2-bf7b-795e0cbfa35a",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T04:49:00.693945041Z",
+  "branch": "Krastanov/linden/717-qc717-linden-5vLHcOyh",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/coprime_bivaraite_bicycle_tests.jl",
+    "test/general/ecc/test_ecc_base.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "b61f89d18c3d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 122219,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2904801,
+    "output_tokens": 10801,
+    "api_call_count": 38
+  },
+  "session_token_usage": {
+    "input_tokens": 122219,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2904801,
+    "output_tokens": 10801,
+    "api_call_count": 38
+  },
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
