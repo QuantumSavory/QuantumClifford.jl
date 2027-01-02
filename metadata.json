@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBA4T0KXTZRJMYQES4C86SVS",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/qc718-rebase-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 50080,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 444351,
+    "output_tokens": 2249,
+    "api_call_count": 14,
+    "subagent_tokens": {
+      "input_tokens": 28527,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 231982,
+      "output_tokens": 816,
+      "api_call_count": 6
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
