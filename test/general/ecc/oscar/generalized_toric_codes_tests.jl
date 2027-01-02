@@ -1,3 +1,5 @@
+include("../slow_distance_cases.jl")
+
 @testset "ECC Generalized Toric Code" begin
     @static if !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11"
         using Oscar
@@ -25,8 +27,7 @@
                 (60, 8 , 1 + x + y^-2     , 1 + y + x^2      , (0, 10),  (3 ,  3)),
                 (62, 10, 1 + x + x^-1*y   , 1 + y + x^-1*y^-1, (0, 31),  (1 , 13)),
                 (66,  4, 1 + x + x^-2*y^-1, 1 + y + x^2*y    , (0,  3),  (11,  2)),
-                (70,  6, 1 + x + x*y      , 1 + y + x*y^-1   , (0,  7),  (5 ,  1)),
-                (72,  8, 1 + x + x^-1*y^3 , 1 + y + x^3*y^-1 , (0, 12),  (3 ,  3)),
+                slow_toric_cases(x, y)...,
                 (78,  4, 1 + x + x^-2*y^-1, 1 + y + x^2*y    , (0,  3),  (13,  1)),
                 (84,  6, 1 + x + x^-2     , 1 + y + x^-2*y^2 , (0, 14),  (3 , -6)),
                 (90,  8, 1 + x + x^-1*y^-3, 1 + y + x^3*y^-1 , (0, 15),  (3 , -6)),

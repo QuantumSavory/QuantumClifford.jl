@@ -292,7 +292,8 @@
         end
 
         @testset "cross-checks from pg.4 of https://arxiv.org/pdf/2404.13010" begin
-            # [[117, 9, d]]
+            # The [9, 3, 3] seed splits into three length-three repetition codes.
+            # [[117, 9, 3]]
             n = 9
             F = GF(2)
             R, x = polynomial_ring(F, "x")
@@ -304,9 +305,10 @@
             computed_rank = rank(mat)
             @test computed_rank == code_n(c) - code_k(c)
             @test code_n(c) == 117 == code_n(stab) && code_k(c) == 9 == code_k(stab)
+            @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 3
             @test stab_looks_good(stab, remove_redundant_rows=true) == true
 
-            # [[162, 18, d]]
+            # [[162, 18, 3]]
             full_rank = false # corresponds to code with periodic boundary conditions
             c = LaCross(n, h, full_rank)
             stab = parity_checks(c)
@@ -314,6 +316,7 @@
             computed_rank = rank(mat)
             @test computed_rank == code_n(c) - code_k(c)
             @test code_n(c) == 162 == code_n(stab) && code_k(c) == 18 == code_k(stab)
+            @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 3
             @test stab_looks_good(stab, remove_redundant_rows=true) == true
         end
     end

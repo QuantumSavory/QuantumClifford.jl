@@ -213,8 +213,14 @@ where ``a_1 \\in \\mathbb{Z}_2`` and ``p(x, y), q(x, y) \\in R``. For instance: 
 
 #### Example
 
+On the twisted torus with periods ``(0,6)`` and ``(3,3)``, the shortest
+noncontractible loop has length six. We can verify this distance by minimizing
+over both X and Z logical operators.
+
 ```jldoctest
 julia> using Oscar; using QuantumClifford; using QuantumClifford.ECC;
+
+julia> import JuMP, HiGHS;
 
 julia> R, (x,y) = laurent_polynomial_ring(Native.GF(2), [:x, :y]);
 
@@ -228,8 +234,8 @@ julia> α2 = (3, 3);
 
 julia> c = GeneralizedToric(f, g, α1, α2);
 
-julia> code_n(c), code_k(c)
-(36, 2)
+julia> code_n(c), code_k(c), distance(c, DistanceMIPAlgorithm(solver=HiGHS))
+(36, 2, 6)
 ```
 
 ### Color Code

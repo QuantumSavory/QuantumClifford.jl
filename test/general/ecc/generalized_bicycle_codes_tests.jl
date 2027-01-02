@@ -1,3 +1,5 @@
+include("slow_distance_cases.jl")
+
 @testset "ECC GB" begin
     using Hecke
     using HiGHS
@@ -6,28 +8,15 @@
     using QuantumClifford.ECC.QECCore: code_k, code_n, distance, rate
     using QuantumClifford.ECC: generalized_bicycle_code_as_2bga, code_k, code_n, DistanceMIPAlgorithm, parity_checks, GeneralizedBicycle, ExtendedGeneralizedBicycle
 
-    # codes taken from Table 1 of [lin2024quantum](@cite)
-    # Abelian 2BGA codes can be viewed as GB codes.
-    @testset "GB codes" begin
-        # [[70, 8, 10]]
-        c = generalized_bicycle_code_as_2bga([0, 15, 16, 18], [0, 1, 24, 27], 35)
-        @test code_n(c) == 70 && code_k(c) == 8
-        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS, logical_qubit=1)) == 10
-        # [[54, 6, 9]]
-        c = generalized_bicycle_code_as_2bga([0, 1, 3, 7], [0, 1, 12, 19], 27)
-        @test code_n(c) == 54 && code_k(c) == 6
-        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS, logical_qubit=1)) == 9
-        # [[60, 6, 10]]
-        c = generalized_bicycle_code_as_2bga([0 , 10, 6, 13], [0, 25, 16, 12], 30)
-        @test code_n(c) == 60 && code_k(c) == 6
-        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS, logical_qubit=1)) == 10
-        # [[72, 8, 10]]
-        c = generalized_bicycle_code_as_2bga([0, 9, 28, 31], [0, 1, 21, 34], 36)
-        @test code_n(c) == 72 && code_k(c) == 8
-        # [[72, 10, 9]]
-        c = generalized_bicycle_code_as_2bga([0, 9, 28, 13], [0, 1, 3, 22], 36)
-        @test code_n(c) == 72 && code_k(c) == 10
-        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS, logical_qubit=1)) == 9
+    cases = include("lin_bicycle_cases.jl")
+    @testset "GB codes [[$n, $k, $d]]" for (n, k, d, a, b) in cases
+        c = generalized_bicycle_code_as_2bga(a, b, n ÷ 2)
+        @test code_n(c) == n && code_k(c) == k
+        # Keep the quick single-logical checks here. The slow suite minimizes
+        # over all logical qubits, including the more expensive [[72, 8, 10]].
+        if (n, k) != (72, 8)
+            @test distance(c, DistanceMIPAlgorithm(solver=HiGHS, logical_qubit=1)) == d
+        end
     end
 
     @testset "Codes from Appendix B of [koukoulekidis2024smallquantumcodesalgebraic](@cite))" begin
@@ -204,7 +193,7 @@
         @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 6
         @test stab_looks_good(stab, remove_redundant_rows=true) == true
 
-        # [[126, 12, 10]]
+        # [[126, 12, 10]] has its distance checked in slow/ecc.
         l = 63
         a = 1 + t^7 + t^8
         b = 1 + t^37 + t^43
@@ -219,6 +208,10 @@
 
     @testset "Generalized Bicycle Codes from Tables V-VIII of https://arxiv.org/abs/2503.03827" begin
         R, y = polynomial_ring(GF(2), :y)
+        # Selected distances from Table V, which has one code per length.
+        # The 30- and 62-qubit codes are already checked above up to a cyclic
+        # shift of the first block and an exchange of the blocks, respectively.
+        distances = Dict(18 => 4, 24 => 4, 36 => 6, 42 => 4, 48 => 8, 54 => 8, 56 => 8, 60 => 6)
         table_v = [
             (12 , 4 , 1 + y    + y^2 , 1 + y + y^2 , 6),
             (14 , 6 , 1 + y    + y^3 , 1 + y + y^3 , 7),
@@ -233,12 +226,7 @@
             (56 , 6 , 1 + y^3  + y^9 , 1 + y + y^5 , 28),
             (60 , 8 , 1 + y^7  + y^9 , 1 + y + y^4 , 30),
             (62 , 10, 1 + y^3  + y^8 , 1 + y + y^12, 31),
-            (66 , 4 , 1 + y^2  + y^7 , 1 + y + y^11, 33),
-            (70 , 6 , 1 + y^3  + y^9 , 1 + y + y^5 , 35),
-            (72 , 4 , 1 + y^2  + y^7 , 1 + y + y^11, 36),
-            (78 , 4 , 1 + y^5  + y^7 , 1 + y + y^8 , 39),
-            (84 , 10, 1 + y^11 + y^13, 1 + y + y^5 , 42),
-            (90 , 8 , 1 + y^2  + y^9 , 1 + y + y^12, 45),
+            slow_bicycle_cases(y)...,
             (96 , 4 , 1 + y^5  + y^7 , 1 + y + y^11, 48),
             (98 , 6 , 1 + y^4  + y^12, 1 + y + y^10, 49),
             (102, 4 , 1 + y^4  + y^8 , 1 + y + y^11, 51),
@@ -332,6 +320,9 @@
             @test computed_rank == code_n(c) - code_k(c)
             @test code_n(c) == n == code_n(stab)
             @test code_k(c) == k == code_k(stab)
+            if haskey(distances, n)
+                @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == distances[n]
+            end
             @test stab_looks_good(stab, remove_redundant_rows=true) == true
         end
     end

@@ -23,6 +23,7 @@ const BACKEND_PREFIXES = (
 const PYTHON_PREFIX = "general/ecc/python_decoders/"
 const OSCAR_PREFIXES = ("general/oscar/", "general/ecc/oscar/", "slow/ecc/oscar/")
 const OSCAR_ONLY_TESTS = (
+    "slow/ecc/oscar/toric_and_tricycle_tests",
     "general/oscar/closure_boxes_tests",
     "general/ecc/oscar/2bga_abelian_presentation_tests",
     "general/ecc/oscar/2bga_small_group_tests",
