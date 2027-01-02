@@ -2,7 +2,8 @@ module ECC
 
 using QECCore
 import QECCore: code_n, code_s, code_k, rate, distance, parity_matrix_x, parity_matrix_z, parity_matrix,
-metacheck_matrix_x, metacheck_matrix_z, metacheck_matrix, hgp, generator_polynomial, hasmetachecks
+    metacheck_matrix_x, metacheck_matrix_z, metacheck_matrix, hgp, generator_polynomial, hasmetachecks,
+    AbstractPolynomialCode
 using QuantumClifford: QuantumClifford, AbstractOperation, AbstractStabilizer,
     AbstractTwoQubitOperator, Stabilizer, PauliOperator,
     random_brickwork_clifford_circuit, random_all_to_all_clifford_circuit,
@@ -51,12 +52,19 @@ export parity_checks, parity_matrix_x, parity_matrix_z, iscss,
     BeliefPropDecoder, BitFlipDecoder,
     PyBeliefPropDecoder, PyBeliefPropOSDecoder, PyMatchingDecoder, TesseractDecoder, DecoderCorrectionGate
 
-"""Parity check tableau of a code.
+"""
+    parity_checks
+
+Parity check tableau of a code.
+For CSS codes, the rows of `parity_matrix_x` come first, then those of `parity_matrix_z`.
 
 See also: [`parity_matrix_x`](@ref) and [`parity_matrix_z`](@ref)"""
 function parity_checks end
 
-"""Parity check boolean matrix of a code (only the X entries in the tableau, i.e. the checks for Z errors).
+"""
+    parity_matrix_x(::AbstractECC)
+
+Parity check boolean matrix of a code (only the X entries in the tableau, i.e. the checks for Z errors).
 
 Only CSS codes have this method.
 
@@ -65,7 +73,10 @@ function parity_matrix_x(code::AbstractECC)
     throw(lazy"Codes of type $(typeof(code)) do not have separate X and Z parity checks, either because they are not a CSS code and thus inherently do not have separate checks, or because its separate checks are not yet implemented in this library.")
 end
 
-"""Parity check boolean matrix of a code (only the Z entries in the tableau, i.e. the checks for X errors).
+"""
+    parity_matrix_z(::AbstractECC)
+
+Parity check boolean matrix of a code (only the Z entries in the tableau, i.e. the checks for X errors).
 
 Only CSS codes have this method.
 
@@ -108,6 +119,8 @@ code_s(s::Stabilizer) = length(s)
 code_s(c::AbstractECC) = code_s(parity_checks(c))
 
 """
+    code_k(::Stabilizer)
+
 The number of logical qubits in a code.
 
 Note that when redundant rows exist in the parity check matrix, the number of logical qubits `code_k(c)` will be greater than `code_n(c) - code_s(c)`, where the difference equals the redundancy.
@@ -139,7 +152,9 @@ $FIELDS
     logical_operator_type::Symbol=:minXZ
     """`JuMP`-compatible MIP solver (e.g., `HiGHS`, `SCIP`)"""
     solver::Module
-    """when `true` (default=`false`), prints the MIP solver's solution summary"""
+    """When `true`, `distance` returns `(distance, summary)` with the JuMP solution summary
+    for the solve that attained the minimum. Ties favor X, then the lowest logical qubit index.
+    By default, `distance` returns only the integer distance."""
     opt_summary::Bool=false
     """time limit (in seconds) for the MIP solver's execution (default=60.0)"""
     time_limit::Float64=60.0
@@ -168,7 +183,10 @@ function logz_ops(c)
     logicalzview(md)
 end
 
-"""Error-to-logical-observable map (a.k.a. fault matrix) of a code.
+"""
+    faults_matrix(::Stabilizer)
+
+Error-to-logical-observable map (a.k.a. fault matrix) of a code.
 
 For a code with n physical qubits and k logical qubits this function returns
 a 2k × 2n binary matrix O such that
@@ -179,7 +197,11 @@ Indexing is such that:
 - `O[1:k,:]` is the error-to-logical-X-observable map (logical X observable, i.e. triggered by logical Z errors)
 - `O[k+1:2k,:]` is the error-to-logical-Z-observable map
 - `O[:,1:n]` is the X-physical-error-to-logical-observable map
-- `O[n+1:2n,:]` is the Z-physical-error-to-logical-observable map
+- `O[:,n+1:2n]` is the Z-physical-error-to-logical-observable map
+
+If [`stab_to_gf2`](@ref) represents a logical observable as `[x | z]`, its row in `O` is
+`[z | x]` because X errors anticommute with the Z component and vice versa.
+Thus `mod.(O * stab_to_gf2(e), 2)` gives the observable flips for a Pauli error `e`.
 
 E.g. for `k=1`, `n=10`, then
 if `O[2,5]` is true, then the logical Z observable is flipped by a X₅ error;
@@ -338,25 +360,28 @@ and then use them with the fault matrix in the syndrome decoding simulation.
 """
 function faults_matrix(c::Stabilizer)
     md = MixedDestabilizer(c)
-    s, n = size(c)
-    r = rank(md)
-    k = n - r
-    k == n-s || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
-    O = falses(2k, 2n)
-    logviews = [logicalxview(md); logicalzview(md)]
-    errors = [one(Stabilizer,n; basis=:X);one(Stabilizer,n)]
-    for i in 1:2k
-        O[i, :] = comm(logviews[i]::PauliOperator, errors) # typeassert for JET
-    end
-    return O
+    rank(md) == length(c) || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
+    return _observable_flip_matrix([logicalxview(md); logicalzview(md)])
 end
 
 function faults_matrix(c::AbstractECC)
     return faults_matrix(parity_checks(c))
 end
 
+function _observable_flip_matrix(observables::Stabilizer)
+    m, n = size(observables)
+    O = falses(m, 2n)
+    for i in 1:m, j in 1:n
+        O[i, n+j], O[i, j] = observables[i, j]
+    end
+    return O
+end
+
 """
-$TYPEDSIGNATURES
+    isdegenerate(::AbstractECC, errors)
+    isdegenerate(::AbstractStabilizer, errors)
+    isdegenerate(::Stabilizer, errors)
+    isdegenerate(::Stabilizer, d::Int=1)
 
 Check if the code is degenerate with respect to a given set of error or with respect to all
 "up to d physical-qubit" errors (defaulting to d=1).
@@ -401,7 +426,6 @@ include("codes/util.jl")
 
 include("codes/concat.jl")
 include("codes/random_circuit.jl")
-include("codes/classical/bch.jl")
 
 # qLDPC
 include("codes/classical/lifted.jl")

@@ -1,5 +1,3 @@
-abstract type AbstractPolynomialCode <: AbstractCECC end
-
 """
     $TYPEDEF
 
@@ -113,7 +111,8 @@ julia> code_n(c), code_k(c)
 (8, 2)
 ```
 
-If no support set L is specified, it defaults to all non-roots of g(x) in ``\\mathbb{F}_{2^m}``
+The coefficient field of `g` must be a degree-`m` extension of `GF(2)`.
+By default, `L` contains all elements of that field that are not roots of `g`.
 
 ```math
 \\begin{aligned}
@@ -159,20 +158,21 @@ struct Goppa <: AbstractPolynomialCode
     n = length(L). It must satisfy g(α) ≠ 0 ∀ α ∈ L."""
     L::Vector{FqFieldElem}
 
-    function Goppa(m::Int, t::Int, g::FqPolyRingElem, L::Vector{FqFieldElem})
+    function Goppa(m::Int, t::Int, g::FqPolyRingElem, L::Union{Nothing,Vector{FqFieldElem}}=nothing)
         (m < 3 || t < 2 || t >= 2^(m - 1)) && throw(ArgumentError("m ≥ 3 and t ≥ 2 required, with t < 2^(m-1)"))
+        F = base_ring(g)
+        (characteristic(F) == 2 && is_absolute(F) && degree(F) == m) ||
+            throw(ArgumentError("The Goppa polynomial must be over a degree-$m extension of GF(2)."))
         degree(g) != t && throw(ArgumentError("The Goppa polynomial must have degree t"))
         !is_monic(g) && throw(ArgumentError("The Goppa polynomial must be monic."))
-        any(evaluate(g, α) == 0 for α in L) && throw(ArgumentError("L cannot contain roots of the Goppa polynomial."))
+        if isnothing(L)
+            L = [a for a in F if evaluate(g, a) != 0]
+        elseif any(evaluate(g, α) == 0 for α in L)
+            throw(ArgumentError("L cannot contain roots of the Goppa polynomial."))
+        end
         length(L) - m*t ≤ 0 && throw(ArgumentError("Parameters would produce invalid code: length(L) - m*t = $(length(L)) - $m*$t ≤ 0."))
         new(m, t, g, L)
     end
-end
-
-function Goppa(m::Int, t::Int, g::FqPolyRingElem)
-    F = GF(2, m, :α)
-    L = [a for a in F if evaluate(g, a) != 0]
-    return Goppa(m, t, g, L)
 end
 
 function QECCore.random_Goppa_code(rng::AbstractRNG, m::Int, t::Int)

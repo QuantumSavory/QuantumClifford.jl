@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  JULIA_NUM_THREADS: "2"
   QUANTUMSAVORY_DOWNGRADE_TEST: "true"
 
 jobs:
@@ -41,5 +42,6 @@ jobs:
       - uses: julia-actions/julia-runtest@v1
         with:
           project: 'lib/QECCore'
+          test_args: general
           allow_reresolve: false
           force_latest_compatible_version: false

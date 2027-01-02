@@ -84,3 +84,60 @@ end
 
 make_decoder_figure(mem_errors, results, "Toric code with a MWPM decoder")
 ```
+
+## Reusing correction buffers
+
+Use [`decode!`](@ref) for one syndrome or [`batchdecode!`](@ref) for a matrix
+with one syndrome per row. For a quantum code, the first `n` entries of each
+correction record X errors and the last `n` record Z errors.
+
+```@example buffers
+using QuantumClifford.ECC: Shor9, CSSTableDecoder, code_n, code_s, decode!, batchdecode!
+
+code = Shor9()
+decoder = CSSTableDecoder(code)
+syndromes = zeros(Bool, 128, code_s(code))
+corrections = zeros(Bool, 128, 2code_n(code))
+
+guess = decode!(view(corrections, 1, :), decoder, view(syndromes, 1, :))
+batchdecode!(corrections, decoder, syndromes; threaded=true)
+nothing # hide
+```
+
+Check for `nothing` before using a scalar result. A failed lookup leaves that
+buffer unchanged. Batch decoding clears the entire row on a miss, so the row
+alone cannot distinguish a miss from a zero correction.
+
+Table decoders can be shared by tasks with separate output buffers. Use a
+`Matrix{Bool}` for parallel row writes. Packed outputs and views are written
+serially. Other decoders may allocate intermediate results.
+
+## Calling Python decoders from Julia threads
+
+PythonCall normally holds Python's global interpreter lock (GIL) on the main thread.
+For concurrent calls, release the GIL from Julia's main task for the entire
+parallel region, including the wait for workers. Run this example with
+`julia --threads=4,1`. The `:static` schedule keeps each worker on one OS thread
+while it holds the GIL.
+
+```julia
+using QuantumClifford.ECC: Surface, PyMatchingDecoder, code_s, decode
+import PyQDecoders, PythonCall
+
+code = Surface(3, 3)
+decoder = PyMatchingDecoder(code)
+syndromes = [rand(Bool, code_s(code)) for _ in 1:8]
+guesses = Vector{Vector{Bool}}(undef, length(syndromes))
+
+PythonCall.GIL.@unlock begin
+    Threads.@threads :static for i in eachindex(syndromes)
+        guesses[i] = decode(decoder, syndromes[i])
+    end
+end
+```
+
+The Python decoders take a shared Julia lock before acquiring the GIL internally,
+even across different instances. This keeps workers waiting in Julia where they
+can cooperate with garbage collection. Holding the GIL while waiting for that
+lock or for a worker can deadlock. Avoid wrapping worker calls in `GIL.@lock`
+or mixing them with unrelated Python calls or callbacks.

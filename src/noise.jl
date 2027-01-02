@@ -22,7 +22,11 @@ function applynoise!(r::Register, n, indices::Base.AbstractVecOrTuple)
     return r
 end
 
-"""Depolarization noise model with total probability of error `p`."""
+"""
+$TYPEDEF
+
+Depolarization noise model with total probability of error `p`.
+"""
 struct UnbiasedUncorrelatedNoise{T} <: AbstractNoise
     p::T
 end
@@ -52,7 +56,11 @@ end
 DepolarizationNoise(p::Integer) = DepolarizationNoise(float(p))
 DepolarizationNoise(; two_qubit_error_probability) = DepolarizationNoise(two_qubit_error_probability * 16 / 15)
 
-"""Pauli noise model with probabilities `px`, `py`, and `pz` respectively for the three types of Pauli errors."""
+"""
+    PauliNoise(px, py, pz)
+
+Pauli noise model with probabilities `px`, `py`, and `pz` for X, Y, and Z errors, respectively.
+"""
 struct PauliNoise{T} <: AbstractNoise
     px::T
     py::T
@@ -131,7 +139,11 @@ end
 applynoise!(s::AbstractStabilizer, noise::DepolarizationNoise, i::Int) = applynoise!(s, noise, (i,))
 applynoise!(s::AbstractStabilizer, noise::DepolarizationNoise, i::Int, j::Int) = applynoise!(s, noise, (i, j))
 
-"""An operator that applies the given `noise` model to the qubits at the selected `indices`."""
+"""
+$TYPEDEF
+
+An operator that applies the given `noise` model to the qubits at the selected `indices`.
+"""
 struct NoiseOp{N, Q} <: AbstractNoiseOp where {N, Q}
     noise::N #<:AbstractNoise
     indices::NTuple{Q, Int}
@@ -139,17 +151,29 @@ end
 
 NoiseOp(noise, indices::AbstractVector{Int}) = NoiseOp(noise, tuple(indices...))
 
-"""A convenient constructor for various types of Pauli errors,
+"""
+    PauliError(qubits, p)
+
+A convenient constructor for various types of Pauli errors,
 that can be used as circuit gates in simulations.
-Returns more specific types when necessary."""
+Returns more specific types when necessary.
+"""
 function PauliError end
 
-""""Construct a gate operation that applies an unbiased Pauli error on qubit `q` with probability `p`."""
+"""
+    PauliError(q::Int, p)
+
+Construct a gate operation that applies an unbiased Pauli error on qubit `q` with probability `p`.
+"""
 function PauliError(q::Int,p)
     NoiseOp(PauliNoise(p), [q])
 end
 
-""""Construct a gate operation that applies an unbiased Pauli error on all `qubits`, each with independent probability `p`."""
+"""
+    PauliError(qubits, p)
+
+Construct a gate operation that applies an unbiased Pauli error on all `qubits`, each with independent probability `p`.
+"""
 function PauliError(qubits,p)
     NoiseOp(PauliNoise(p), qubits)
 end
@@ -170,12 +194,20 @@ function PauliError(qubits, px, py, pz)
     NoiseOp(PauliNoise(px,py,pz), qubits)
 end
 
-"""An operator that applies the given `noise` model to all qubits."""
+"""
+$TYPEDEF
+
+An operator that applies the given `noise` model to all qubits.
+"""
 struct NoiseOpAll <: AbstractNoiseOp
     noise::AbstractNoise
 end
 
-"""A gate consisting of the given `noise` applied after the given perfect Clifford `gate`."""
+"""
+$TYPEDEF
+
+A gate consisting of the given `noise` applied after the given perfect Clifford `gate`.
+"""
 struct NoisyGate <: AbstractNoiseOp
     gate::AbstractOperation
     noise::AbstractNoise

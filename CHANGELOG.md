@@ -5,11 +5,36 @@
 
 # News
 
-## unreleased
+## Unreleased
 
+- **(breaking)** `parity_checks` and `parity_matrix` for concatenated CSS codes now list all X checks before all Z checks to match CSS decoders. Reorder stored syndromes and measurement records that use the previous block order.
+- **(fix)** Embed the supplied group elements when constructing a `LiftedCode`.
+- **(fix)** Serialize calls to mutable LDPC decoder backends.
+- **(fix)** Preserve exact column weights in random Tillich-Zémor codes.
+- **(fix)** Return the MIP solution summary when `opt_summary=true` and the X and Z distances are equal.
+- **(fix)** Construct default Goppa support sets in the polynomial's base field.
+- Add `noisify` and `CircuitNoise` to insert gate, measurement, reset, and idle noise into circuits.
+- **(fix)** Serialize Python decoder calls across instances to avoid deadlocks during Julia garbage collection.
+- **(fix)** Preserve the dimensions of integer parity-check matrices in `PyBeliefPropDecoder` and `PyBeliefPropOSDecoder`.
+- Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
+- [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
+- Add `ECC.decode!` and `ECC.batchdecode!` for reusable correction buffers. Table decoders support concurrent calls and optional threaded batches.
+- **(fix)** Map Tesseract corrections to the right qubits when the decoder removes zero-probability errors or merges equivalent errors.
+
+## v0.11.9 - 2026-12-29
+
+- Support Nemo 0.57 and 0.58 in QuantumClifford and QECCore, and Hecke 0.41 in QuantumClifford.
+- Raise minimum dependency versions to fix tensor product arity and dependency warnings on Julia 1.12.
+- Correct manual examples for random Pauli operators and subsystem permutation.
+- Clarify how to reconstruct the input stabilizer from the gates returned by `graphstate`.
+
+## v0.11.8 - 2026-09-05
+
+- **(fix)** Report concatenations of two CSS codes as CSS and provide their X and Z parity matrices.
+- **(fix)** Use the supplied RNG for all-to-all circuit qubit selection.
 - **(fix)** Correct `LiftedCode` construction and dimensions for concrete GF(2) group-algebra matrices.
-- Allow Nemo 0.56 in QuantumClifford and QECCore, and update Oscar quotient-ring examples for Nemo's new finite-field representation.
 - Avoid runtime dispatch when resetting qubits in `MixedDestabilizer` states.
+- Improve API docstring summaries and signatures. Enhance rendered documentation code blocks with line numbers, permalinks, and API links.
 
 ## v0.11.7 - 2026-08-06
 

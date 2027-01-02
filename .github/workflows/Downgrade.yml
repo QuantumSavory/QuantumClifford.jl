@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  JULIA_NUM_THREADS: "2"
   QUANTUMSAVORY_DOWNGRADE_TEST: "true"
 
 jobs:
@@ -33,10 +34,12 @@ jobs:
       - uses: julia-actions/julia-downgrade-compat@v2.7.0
         with:
           projects: '.,test'
-          skip: InteractiveUtils,LinearAlgebra,Random,SparseArrays,Statistics
+          # Optional GPU dependencies are not minimized by the CPU test environment.
+          skip: Adapt,GPUArraysCore,InteractiveUtils,LinearAlgebra,Random,SparseArrays,Statistics
           mode: 'forcedeps'
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
         with:
+          test_args: general
           allow_reresolve: false
           force_latest_compatible_version: false

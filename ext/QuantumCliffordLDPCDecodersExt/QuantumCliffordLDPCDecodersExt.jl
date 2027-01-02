@@ -5,30 +5,32 @@ using SparseArrays
 using QuantumClifford
 using QuantumClifford.ECC
 using QECCore
-import QuantumClifford.ECC: AbstractSyndromeDecoder, decode, parity_checks
+import QuantumClifford.ECC: AbstractSyndromeDecoder, decode, batchdecode, parity_checks
 
-struct BeliefPropDecoder <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
-    H
-    faults_matrix
-    n
-    s
-    k
-    cx
-    cz
-    bpdecoderx
-    bpdecoderz
+struct BeliefPropDecoder{H,F} <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
+    H::H
+    faults_matrix::F
+    n::Int
+    s::Int
+    k::Int
+    cx::Int
+    cz::Int
+    bpdecoderx::LDPCDecoders.BeliefPropagationDecoder
+    bpdecoderz::LDPCDecoders.BeliefPropagationDecoder
+    decode_lock::ReentrantLock
 end
 
-struct BitFlipDecoder <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
-    H
-    faults_matrix
-    n
-    s
-    k
-    cx
-    cz
-    bfdecoderx
-    bfdecoderz
+struct BitFlipDecoder{H,F} <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
+    H::H
+    faults_matrix::F
+    n::Int
+    s::Int
+    k::Int
+    cx::Int
+    cz::Int
+    bfdecoderx::LDPCDecoders.BitFlipDecoder
+    bfdecoderz::LDPCDecoders.BitFlipDecoder
+    decode_lock::ReentrantLock
 end
 
 function BeliefPropDecoder(c; errorrate=nothing, maxiter=nothing)
@@ -48,7 +50,7 @@ function BeliefPropDecoder(c; errorrate=nothing, maxiter=nothing)
     bpx = LDPCDecoders.BeliefPropagationDecoder(Hx, errorrate, maxiter)
     bpz = LDPCDecoders.BeliefPropagationDecoder(Hz, errorrate, maxiter)
 
-    return BeliefPropDecoder(H, fm, n, s, k, cx, cz, bpx, bpz)
+    return BeliefPropDecoder(H, fm, n, s, k, cx, cz, bpx, bpz, ReentrantLock())
 end
 
 function BitFlipDecoder(c; errorrate=nothing, maxiter=nothing)
@@ -68,26 +70,39 @@ function BitFlipDecoder(c; errorrate=nothing, maxiter=nothing)
     bfx = LDPCDecoders.BitFlipDecoder(Hx, errorrate, maxiter)
     bfz = LDPCDecoders.BitFlipDecoder(Hz, errorrate, maxiter)
 
-    return BitFlipDecoder(H, fm, n, s, k, cx, cz, bfx, bfz)
+    return BitFlipDecoder(H, fm, n, s, k, cx, cz, bfx, bfz, ReentrantLock())
 end
 
 parity_checks(d::BeliefPropDecoder) = d.H
 parity_checks(d::BitFlipDecoder) = d.H
 
-function decode(d::BeliefPropDecoder, syndrome_sample)
-    row_x = @view syndrome_sample[1:d.cx]
-    row_z = @view syndrome_sample[d.cx+1:d.cx+d.cz]
-    guess_z, success = LDPCDecoders.decode!(d.bpdecoderx, row_x)
-    guess_x, success = LDPCDecoders.decode!(d.bpdecoderz, row_z)
-    return vcat(guess_x, guess_z)
+_decoders(d::BeliefPropDecoder) = d.bpdecoderx, d.bpdecoderz
+_decoders(d::BitFlipDecoder) = d.bfdecoderx, d.bfdecoderz
+
+# Both guesses alias decoder scratch space. The caller must copy them before unlocking.
+function _decode_pair(d, syndrome_sample)
+    decoderx, decoderz = _decoders(d)
+    guess_z, _ = LDPCDecoders.decode!(decoderx, @view syndrome_sample[1:d.cx])
+    guess_x, _ = LDPCDecoders.decode!(decoderz, @view syndrome_sample[d.cx+1:d.cx+d.cz])
+    return guess_x, guess_z
 end
 
-function decode(d::BitFlipDecoder, syndrome_sample)
-    row_x = @view syndrome_sample[1:d.cx]
-    row_z = @view syndrome_sample[d.cx+1:d.cx+d.cz]
-    guess_z, success = LDPCDecoders.decode!(d.bfdecoderx, row_x)
-    guess_x, success = LDPCDecoders.decode!(d.bfdecoderz, row_z)
-    return vcat(guess_x, guess_z)
+function decode(d::Union{BeliefPropDecoder, BitFlipDecoder}, syndrome_sample)
+    @lock d.decode_lock vcat(_decode_pair(d, syndrome_sample)...)
+end
+
+function batchdecode(d::Union{BeliefPropDecoder, BitFlipDecoder}, syndrome_samples)
+    samples, s = size(syndrome_samples)
+    s == d.s || throw(ArgumentError(lazy"The syndromes given to `batchdecode` have the wrong dimensions. The syndrome length is $(s) while it should be $(d.s)"))
+    results = falses(samples, 2d.n)
+    for (i, row) in enumerate(eachrow(syndrome_samples))
+        @lock d.decode_lock begin
+            guess_x, guess_z = _decode_pair(d, row)
+            results[i, 1:d.n] = guess_x
+            results[i, d.n+1:2d.n] = guess_z
+        end
+    end
+    return results
 end
 
 end

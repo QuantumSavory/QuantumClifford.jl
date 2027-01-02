@@ -1,5 +1,19 @@
 # News
 
+## Unreleased
+
+- Preserve exact column weights when repairing empty rows in random Tillich-Zémor codes.
+- Validate the Goppa polynomial's field and use it to construct the default support.
+- Require Julia 1.10 or later.
+
+## v0.1.5 - 2026-12-29
+
+- Support Nemo 0.57 and 0.58.
+
+## v0.1.4 - 2026-08-23
+
+- Add `BCH`, moved from `QuantumClifford.ECC`, with generator-polynomial and parity-matrix methods provided by the Nemo extension.
+
 ## v0.1.3 - 2026-03-03
 
 - `hasmetachecs`method added (not public).
