@@ -11,53 +11,105 @@ abstract type AbstractSyndromeDecoder end
 # GC safepoint. See https://github.com/JuliaPy/PythonCall.jl/issues/627
 const _python_decoder_lock = ReentrantLock()
 
-"""Decode a syndrome using a given decoding algorithm."""
+public decode, decode!, batchdecode, batchdecode!
+
+"""
+    decode(decoder, syndrome)
+
+Return a correction for one syndrome, or `nothing` on a lookup miss.
+Treat the result as read-only. Some table decoders return a stored correction.
+Use [`decode!`](@ref) for a caller-owned result.
+"""
 function decode end
 
-"""Decode a syndrome into a preallocated output buffer."""
-function decode! end
+function _decoder_size(d)
+    s, n = size(parity_checks(d))
+    return s, 2n
+end
 
-"""Decode a batch of syndromes into preallocated output buffers."""
-function batchdecode! end
+function _check_syndrome(actual, expected)
+    actual == expected || throw(ArgumentError(lazy"Expected a syndrome of length $expected, got $actual"))
+end
 
-"""Alias for [`batchdecode`](@ref)."""
-decode_batch(d::AbstractSyndromeDecoder, syndrome_samples; threaded::Bool=false) = batchdecode(d, syndrome_samples; threaded)
+"""
+    decode!(out, decoder, syndrome)
 
-"""Alias for [`batchdecode!`](@ref)."""
-decode_batch!(results, d::AbstractSyndromeDecoder, syndrome_samples; threaded::Bool=false) = batchdecode!(results, d, syndrome_samples; threaded)
+Write the correction into `out` and return `out`. On a lookup miss, return
+`nothing` and leave `out` unchanged. The syndrome must have one entry per
+parity check. Supply a writable vector of length `2n` (X then Z) for a quantum
+code or `n` for a classical table decoder. Use separate storage for the
+output, the input and the decoder's tables. Use one-based arrays.
 
-function decode!(result, d::AbstractSyndromeDecoder, syndrome_sample)
-    guess = decode(d, syndrome_sample)
+With dense or bit-packed Boolean vectors, table decoders reuse the buffer
+without allocating. The generic fallback copies the result of [`decode`](@ref), which may allocate.
+"""
+function decode!(out::AbstractVector, d::AbstractSyndromeDecoder, syndrome::AbstractVector)
+    Base.require_one_based_indexing(out, syndrome)
+    s, width = _decoder_size(d)
+    _check_syndrome(length(syndrome), s)
+    length(out) == width || throw(ArgumentError(lazy"Expected a correction of length $width, got $(length(out))"))
+    Base.mightalias(out, syndrome) && throw(ArgumentError("Output must not alias the syndrome"))
+    return _decode!(out, d, syndrome)
+end
+
+function _decode!(out, d, syndrome)
+    guess = decode(d, syndrome)
     isnothing(guess) && return nothing
-    length(result) == length(guess) || throw(ArgumentError(lazy"The output buffer given to `decode!` has the wrong dimensions. The output length is $(length(result)) while it should be $(length(guess))"))
-    result .= guess
-    return result
+    length(guess) == length(out) || throw(ArgumentError("Decoder returned a correction of the wrong length"))
+    return copyto!(out, guess)
 end
 
-"""Decode a batch of syndromes using a given decoding algorithm."""
-function batchdecode(d::AbstractSyndromeDecoder, syndrome_samples; threaded::Bool=false)
-    H = parity_checks(d)
-    s, n = size(H)
-    samples, _s = size(syndrome_samples)
-    s == _s || throw(ArgumentError(lazy"The syndromes given to `batchdecode` have the wrong dimensions. The syndrome length is $(_s) while it should be $(s)"))
-    results = threaded ? Matrix{Bool}(undef, samples, 2n) : falses(samples, 2n)
-    return batchdecode!(results, d, syndrome_samples; threaded)
+function _batch_size(d, syndromes)
+    Base.require_one_based_indexing(syndromes)
+    ndims(syndromes) == 2 || throw(ArgumentError("Expected a matrix of syndromes"))
+    s, width = _decoder_size(d)
+    _check_syndrome(size(syndromes, 2), s)
+    return size(syndromes, 1), width
 end
 
-function batchdecode!(results, d::AbstractSyndromeDecoder, syndrome_samples; threaded::Bool=false)
-    H = parity_checks(d)
-    s, n = size(H)
-    samples, _s = size(syndrome_samples)
-    s == _s || throw(ArgumentError(lazy"The syndromes given to `batchdecode!` have the wrong dimensions. The syndrome length is $(_s) while it should be $(s)"))
-    size(results, 1) == samples || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of rows. The number of rows is $(size(results, 1)) while it should be $(samples)"))
-    size(results, 2) == 2n || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of columns. The number of columns is $(size(results, 2)) while it should be $(2n)"))
-    threaded && @warn "Threaded batch decoding is not implemented for $(typeof(d)); falling back to serial execution."
-    for (i, syndrome_sample) in enumerate(eachrow(syndrome_samples))
-        guess = @view results[i, :]
-        guess .= false
-        decode!(guess, d, syndrome_sample)
+"""
+    batchdecode(decoder, syndromes)
+
+Decode one syndrome per row and return a matrix of corrections. A missing
+correction gives an all-zero row. Table decoders also accept `threaded=true`
+to return a dense `Matrix{Bool}` and process rows in parallel.
+"""
+function batchdecode(d::AbstractSyndromeDecoder, syndromes)
+    results = falses(_batch_size(d, syndromes))
+    for (i, syndrome) in enumerate(eachrow(syndromes))
+        guess = decode(d, syndrome)
+        isnothing(guess) || (results[i, :] = guess)
     end
     return results
+end
+
+"""
+    batchdecode!(results, decoder, syndromes; threaded=false)
+
+Write one correction per row and return `results`. Both matrices must have
+the same number of rows (possibly zero). Row lengths and storage restrictions
+are as for [`decode!`](@ref). Every row is overwritten, including misses,
+which are filled with zeros.
+
+Table decoders need no per-row scratch for dense or bit-packed Boolean
+matrices. With `threaded=true`, they process
+rows in parallel for a `Matrix{Bool}` output. Other buffers, including views
+of packed bit matrices, are written serially. The generic fallback copies
+the allocating [`batchdecode`](@ref) result, preserving backend batch methods.
+"""
+function batchdecode!(results::AbstractMatrix, d::AbstractSyndromeDecoder, syndromes::AbstractMatrix; threaded::Bool=false)
+    Base.require_one_based_indexing(results)
+    expected = _batch_size(d, syndromes)
+    size(results) == expected || throw(ArgumentError(lazy"Expected a correction matrix of size $expected, got $(size(results))"))
+    Base.mightalias(results, syndromes) && throw(ArgumentError("Output must not alias the syndromes"))
+    iszero(size(results, 1)) && return results
+    return _batchdecode!(results, d, syndromes, threaded)
+end
+
+function _batchdecode!(results, d, syndromes, threaded)
+    guesses = batchdecode(d, syndromes)
+    size(guesses) == size(results) || throw(ArgumentError("Decoder returned a correction matrix of the wrong size"))
+    return copyto!(results, guesses)
 end
 
 
@@ -280,8 +332,7 @@ struct TableDecoder{H,F} <: AbstractSyndromeDecoder
     error_weight::Int
     """The lookup table corresponding to the code, slow to create"""
     lookup_table::Dict{Vector{Bool},Vector{Bool}}
-    lookup_buffer::Vector{Bool}
-    TableDecoder(H::HT, faults_matrix::FT, n, s, k, error_weight, lookup_table) where {HT,FT} = new{HT,FT}(H, faults_matrix, n, s, k, error_weight, lookup_table, fill(false, s))
+    TableDecoder(H::HT, faults_matrix::FT, n, s, k, error_weight, lookup_table) where {HT,FT} = new{HT,FT}(H, faults_matrix, n, s, k, error_weight, lookup_table)
 end
 
 function TableDecoder(c; error_weight=1)
@@ -324,20 +375,6 @@ function create_lookup_table(code::Stabilizer; error_weight=1)
     lookup_table
 end;
 
-function decode(d::TableDecoder, syndrome_sample)
-    d.lookup_buffer .= syndrome_sample # TODO have this work without data copying, by supporting the correct types, especially in the batch decode case
-    return get(d.lookup_table, d.lookup_buffer, nothing)
-end
-
-function decode!(guess, d::TableDecoder, syndrome_sample)
-    length(guess) == 2d.n || throw(ArgumentError(lazy"The output buffer given to `decode!` has the wrong dimensions. The output length is $(length(guess)) while it should be $(2d.n)"))
-    d.lookup_buffer .= syndrome_sample
-    decoded = get(d.lookup_table, d.lookup_buffer, nothing)
-    isnothing(decoded) && return nothing
-    guess .= decoded
-    return guess
-end
-
 """A simple look-up table decoder for classical codes.
 
 Similar to [`TableDecoder`](@ref) but works with a classical parity check matrix
@@ -353,8 +390,6 @@ struct ClassicalTableDecoder <: AbstractSyndromeDecoder
     error_weight::Int
     """The lookup table corresponding to the code"""
     lookup_table::Dict{Vector{Bool},Vector{Bool}}
-    lookup_buffer::Vector{Bool}
-    ClassicalTableDecoder(H, n, s, error_weight, lookup_table) = new(H, n, s, error_weight, lookup_table, fill(false, s))
 end
 
 function ClassicalTableDecoder(H::Matrix{Bool}; error_weight=1)
@@ -387,18 +422,16 @@ function create_lookup_table(H::Matrix{Bool}; error_weight=1) # TODO there is in
     lookup_table
 end
 
-function decode(d::ClassicalTableDecoder, syndrome_sample)
-    d.lookup_buffer .= syndrome_sample
-    return get(d.lookup_table, d.lookup_buffer, nothing)
-end
+_decoder_size(d::ClassicalTableDecoder) = (d.s, d.n)
 
-function decode!(guess, d::ClassicalTableDecoder, syndrome_sample)
-    length(guess) == d.n || throw(ArgumentError(lazy"The output buffer given to `decode!` has the wrong dimensions. The output length is $(length(guess)) while it should be $(d.n)"))
-    d.lookup_buffer .= syndrome_sample
-    decoded = get(d.lookup_table, d.lookup_buffer, nothing)
-    isnothing(decoded) && return nothing
-    guess .= decoded
-    return guess
+function decode(d::Union{TableDecoder,ClassicalTableDecoder}, syndrome)
+    _check_syndrome(length(syndrome), d.s)
+    # Dict compares vectors by value, including row views. Preserve the old
+    # conversion checks for non-Boolean inputs without copying each row.
+    key = syndrome isa Tuple ? collect(Bool, syndrome) : vec(syndrome)
+    Base.require_one_based_indexing(key)
+    eltype(key) === Bool || foreach(Bool, key)
+    return get(d.lookup_table, key, nothing)
 end
 
 """A look-up table decoder for CSS codes.
@@ -450,147 +483,46 @@ end
 
 parity_checks(d::CSSTableDecoder) = d.H
 
-function decode(d::CSSTableDecoder, syndrome_sample)
-    guess = falses(2d.n)
-    return decode!(guess, d, syndrome_sample)
+function decode(d::CSSTableDecoder, syndrome)
+    return decode!(Vector{Bool}(undef, 2d.n), d, vec(syndrome))
 end
 
-function decode!(guess, d::CSSTableDecoder, syndrome_sample)
-    _s = length(syndrome_sample)
-    d.s == _s || throw(ArgumentError(lazy"The syndrome given to `decode!` has the wrong dimensions. The syndrome length is $(_s) while it should be $(d.s)"))
-    length(guess) == 2d.n || throw(ArgumentError(lazy"The output buffer given to `decode!` has the wrong dimensions. The output length is $(length(guess)) while it should be $(2d.n)"))
-
-    row_x = @view syndrome_sample[1:d.cx]
-    row_z = @view syndrome_sample[d.cx+1:d.cx+d.cz]
-
-    guess_x = @view guess[1:d.n]
-    guess_z = @view guess[d.n+1:2d.n]
-
-    isnothing(decode!(guess_z, d.tabledecoderx, row_x)) && return nothing
-    isnothing(decode!(guess_x, d.tabledecoderz, row_z)) && return nothing
-    return guess
+function _decode!(out, d::CSSTableDecoder, syndrome)
+    # X checks detect Z errors. Resolve both halves before modifying the buffer.
+    guess_z = decode(d.tabledecoderx, @view syndrome[1:d.cx])
+    isnothing(guess_z) && return nothing
+    guess_x = decode(d.tabledecoderz, @view syndrome[d.cx+1:end])
+    isnothing(guess_x) && return nothing
+    copyto!(out, 1, guess_x, 1, d.n)
+    copyto!(out, d.n+1, guess_z, 1, d.n)
+    return out
 end
 
-function batchdecode!(results, d::TableDecoder, syndrome_samples; threaded::Bool=false)
-    s = d.s
-    samples, _s = size(syndrome_samples)
-    s == _s || throw(ArgumentError(lazy"The syndromes given to `batchdecode!` have the wrong dimensions. The syndrome length is $(_s) while it should be $(s)"))
-    size(results, 1) == samples || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of rows. The number of rows is $(size(results, 1)) while it should be $(samples)"))
-    size(results, 2) == 2d.n || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of columns. The number of columns is $(size(results, 2)) while it should be $(2d.n)"))
+const _TableDecoder = Union{TableDecoder,ClassicalTableDecoder,CSSTableDecoder}
 
-    if threaded
-        if results isa BitMatrix
-            @warn "Threaded batch decoding for $(typeof(d)) with `BitMatrix` output is not thread-safe; falling back to serial execution. Use `Matrix{Bool}` output for threaded mode."
-            for i in 1:samples
-                guess = @view results[i, :]
-                guess .= false
-                decode!(guess, d, @view syndrome_samples[i, :])
-            end
-            return results
-        end
-        nthreads = Threads.maxthreadid()
-        thread_buffers = [fill(false, s) for _ in 1:nthreads]
-        Threads.@threads for i in 1:samples
-            tid = Threads.threadid()
-            lookup_buffer = thread_buffers[tid]
-            lookup_buffer .= @view syndrome_samples[i, :]
-            guess = @view results[i, :]
-            guess .= false
-            decoded = get(d.lookup_table, lookup_buffer, nothing)
-            isnothing(decoded) || (guess .= decoded)
+function batchdecode(d::_TableDecoder, syndromes; threaded::Bool=false)
+    dims = _batch_size(d, syndromes)
+    results = threaded ? Matrix{Bool}(undef, dims) : falses(dims)
+    return _batchdecode!(results, d, syndromes, threaded)
+end
+
+function _decode_row!(results, d, syndromes, i)
+    row = @view results[i, :]
+    # Inline so the row view returned on success does not escape.
+    guess = @inline _decode!(row, d, @view syndromes[i, :])
+    isnothing(guess) && fill!(row, false)
+    return nothing
+end
+
+function _batchdecode!(results, d::_TableDecoder, syndromes, threaded)
+    # Even disjoint rows of a BitMatrix (or a view of it) can share a word.
+    if threaded && results isa Matrix{Bool}
+        Threads.@threads for i in axes(results, 1)
+            _decode_row!(results, d, syndromes, i)
         end
     else
-        for i in 1:samples
-            guess = @view results[i, :]
-            guess .= false
-            decode!(guess, d, @view syndrome_samples[i, :])
-        end
-    end
-    return results
-end
-
-function batchdecode!(results, d::ClassicalTableDecoder, syndrome_samples; threaded::Bool=false)
-    s = d.s
-    samples, _s = size(syndrome_samples)
-    s == _s || throw(ArgumentError(lazy"The syndromes given to `batchdecode!` have the wrong dimensions. The syndrome length is $(_s) while it should be $(s)"))
-    size(results, 1) == samples || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of rows. The number of rows is $(size(results, 1)) while it should be $(samples)"))
-    size(results, 2) == d.n || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of columns. The number of columns is $(size(results, 2)) while it should be $(d.n)"))
-
-    if threaded
-        if results isa BitMatrix
-            @warn "Threaded batch decoding for $(typeof(d)) with `BitMatrix` output is not thread-safe; falling back to serial execution. Use `Matrix{Bool}` output for threaded mode."
-            for i in 1:samples
-                guess = @view results[i, :]
-                guess .= false
-                decode!(guess, d, @view syndrome_samples[i, :])
-            end
-            return results
-        end
-        nthreads = Threads.maxthreadid()
-        thread_buffers = [fill(false, s) for _ in 1:nthreads]
-        Threads.@threads for i in 1:samples
-            tid = Threads.threadid()
-            lookup_buffer = thread_buffers[tid]
-            lookup_buffer .= @view syndrome_samples[i, :]
-            guess = @view results[i, :]
-            guess .= false
-            decoded = get(d.lookup_table, lookup_buffer, nothing)
-            isnothing(decoded) || (guess .= decoded)
-        end
-    else
-        for i in 1:samples
-            guess = @view results[i, :]
-            guess .= false
-            decode!(guess, d, @view syndrome_samples[i, :])
-        end
-    end
-    return results
-end
-
-function batchdecode!(results, d::CSSTableDecoder, syndrome_samples; threaded::Bool=false)
-    samples, _s = size(syndrome_samples)
-    d.s == _s || throw(ArgumentError(lazy"The syndromes given to `batchdecode!` have the wrong dimensions. The syndrome length is $(_s) while it should be $(d.s)"))
-    size(results, 1) == samples || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of rows. The number of rows is $(size(results, 1)) while it should be $(samples)"))
-    size(results, 2) == 2d.n || throw(ArgumentError(lazy"The output buffer given to `batchdecode!` has the wrong number of columns. The number of columns is $(size(results, 2)) while it should be $(2d.n)"))
-
-    if threaded
-        if results isa BitMatrix
-            @warn "Threaded batch decoding for $(typeof(d)) with `BitMatrix` output is not thread-safe; falling back to serial execution. Use `Matrix{Bool}` output for threaded mode."
-            for i in 1:samples
-                guess = @view results[i, :]
-                guess .= false
-                decode!(guess, d, @view syndrome_samples[i, :])
-            end
-            return results
-        end
-        nthreads = Threads.maxthreadid()
-        thread_buffer_x = [fill(false, d.cx) for _ in 1:nthreads]
-        thread_buffer_z = [fill(false, d.cz) for _ in 1:nthreads]
-        Threads.@threads for i in 1:samples
-            tid = Threads.threadid()
-            row_x = @view syndrome_samples[i, 1:d.cx]
-            row_z = @view syndrome_samples[i, d.cx+1:d.cx+d.cz]
-
-            buffer_x = thread_buffer_x[tid]
-            buffer_z = thread_buffer_z[tid]
-            buffer_x .= row_x
-            buffer_z .= row_z
-
-            decoded_z = get(d.tabledecoderx.lookup_table, buffer_x, nothing)
-            decoded_x = get(d.tabledecoderz.lookup_table, buffer_z, nothing)
-
-            guess = @view results[i, :]
-            guess .= false
-            if !isnothing(decoded_x) && !isnothing(decoded_z)
-                (@view guess[1:d.n]) .= decoded_x
-                (@view guess[d.n+1:2d.n]) .= decoded_z
-            end
-        end
-    else
-        for i in 1:samples
-            guess = @view results[i, :]
-            guess .= false
-            decode!(guess, d, @view syndrome_samples[i, :])
+        for i in axes(results, 1)
+            _decode_row!(results, d, syndromes, i)
         end
     end
     return results

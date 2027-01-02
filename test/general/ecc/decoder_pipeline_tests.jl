@@ -1,250 +1,126 @@
 import QuantumClifford.ECC as E
 
-struct GenericFallbackDecoder <: E.AbstractSyndromeDecoder
-    H
-    n::Int
+# Exercise the fallback for a decoder that only implements the original interface.
+struct GenericFallbackDecoder{H} <: E.AbstractSyndromeDecoder
+    H::H
 end
 E.parity_checks(d::GenericFallbackDecoder) = d.H
-function E.decode(d::GenericFallbackDecoder, syndrome_sample)
-    return falses(2d.n)
-end
+E.decode(d::GenericFallbackDecoder, syndrome) = first(syndrome) ? nothing : falses(2size(d.H, 2))
 
-@testset "decoder pipeline: decode!" begin
-    c = E.Steane7()
-    s = E.code_s(c)
-    n = E.code_n(c)
+@testset "Decoder buffers" begin
+    H = Bool[1 0 0 0; 0 1 0 0; 0 0 1 0; 0 0 0 1; 1 1 1 1]
+    classical = E.ClassicalTableDecoder(H)
+    @test E.decode!(trues(4), classical, H[:, 1]) == Bool[1,0,0,0]
+    @test E.decode!(trues(4), classical, H[:, 4]) == Bool[0,0,0,1]
 
-    td = E.TableDecoder(c)
-    csstd = E.CSSTableDecoder(c)
+    @test E.decode(classical, Tuple(H[:, 1])) == Bool[1,0,0,0]
+    @test E.decode(classical, UInt8.(H[:, 1])) == Bool[1,0,0,0]
+    @test_throws InexactError E.decode(classical, [0,0,0,0,2])
+    @test_throws ArgumentError E.decode(classical, [true])
 
-    # decode! success case for TableDecoder
-    syndrome = falses(s)
-    expected = E.decode(td, syndrome)
-    out = trues(2n)
-    ret = E.decode!(out, td, syndrome)
-    @test ret === out
-    @test out == expected
+    shared = trues(5)
+    @test_throws ArgumentError E.decode!(view(shared, 1:4), classical, shared)
+    shared_batch = trues(2, 5)
+    @test_throws ArgumentError E.batchdecode!(view(shared_batch, :, 1:4), classical, shared_batch)
 
-    # decode! success case for CSSTableDecoder
-    out2 = trues(2n)
-    ret2 = E.decode!(out2, csstd, syndrome)
-    @test ret2 === out2
-    @test out2 == E.decode(csstd, syndrome)
+    # The X checks have a nonzero correction, but the Z checks miss.
+    css = E.CSSTableDecoder(E.Shor9())
+    @test E.decode(css, falses(8, 1)) == falses(18)
+    partial = Bool[1,0,1,0,1,0,0,0]
+    @test any(E.decode(css.tabledecoderx, partial[1:css.cx]))
+    @test isnothing(E.decode(css.tabledecoderz, partial[css.cx+1:end]))
 
-    # decode! where syndrome is not in the lookup table (returns nothing)
-    missing_syndrome = Bool[0, 1, 0, 1, 0, 0]
-    @test isnothing(E.decode!(trues(2n), td, missing_syndrome))
-
-    # ClassicalTableDecoder with custom matrix
-    custom_H = Bool[1 0 0 0; 0 1 0 0; 0 0 1 0; 0 0 0 1; 1 1 1 1]
-    ctd = E.ClassicalTableDecoder(custom_H)
-    Hrows, Hcols = size(custom_H)
-    # [1,0,0,0,1] is in the lookup table (column 1)
-    @test !isnothing(E.decode!(trues(Hcols), ctd, Bool[1,0,0,0,1]))
-    # [0,0,0,0,1] is missing from lookup table
-    @test isnothing(E.decode!(trues(Hcols), ctd, Bool[0,0,0,0,1]))
-
-    # Wrong-dimension errors for TableDecoder
-    @test_throws ArgumentError E.decode!(trues(0), td, falses(s))
-
-    # Wrong-dimension errors for ClassicalTableDecoder
-    @test_throws ArgumentError E.decode!(trues(0), ctd, falses(Hrows))
-
-    # Wrong-dimension errors for CSSTableDecoder
-    @test_throws ArgumentError E.decode!(trues(0), csstd, falses(s))
-    @test_throws ArgumentError E.decode!(trues(n), csstd, trues(s+1))
-end
-
-@testset "decoder pipeline: batchdecode and batchdecode!" begin
-    c = E.Steane7()
-    s = E.code_s(c)
-    n = E.code_n(c)
-
-    td = E.TableDecoder(c)
-    csstd = E.CSSTableDecoder(c)
-    Hx = E.parity_matrix_x(c)
-    cx = size(Hx, 1)
-    ctd = E.ClassicalTableDecoder(Matrix{Bool}(Hx))
-
-    syndromes = falses(3, s)
-    syndromes[2, 1] = true
-    syndromes[3, 2] = true
-
-    # batchdecode generic
-    expected_batch = E.batchdecode(td, syndromes)
-    @test size(expected_batch) == (3, 2n)
-
-    # batchdecode! for TableDecoder (serial)
-    out_batch = trues(3, 2n)
-    ret_batch = E.batchdecode!(out_batch, td, syndromes)
-    @test ret_batch === out_batch
-    @test out_batch == expected_batch
-
-    # batchdecode! for CSSTableDecoder (serial)
-    out_css = trues(3, 2n)
-    ret_css = E.batchdecode!(out_css, csstd, syndromes)
-    @test ret_css === out_css
-    @test out_css == E.batchdecode(csstd, syndromes)
-
-    # ClassicalTableDecoder batchdecode! (serial)
-    synd_x = syndromes[:, 1:cx]
-    expected_ctd = vcat(
-        reshape(E.decode(ctd, synd_x[1,:]), 1, n),
-        reshape(E.decode(ctd, synd_x[2,:]), 1, n),
-        reshape(E.decode(ctd, synd_x[3,:]), 1, n),
+    for (decoder, width, missing) in (
+        (classical, 4, Bool[0,0,0,0,1]),
+        (E.TableDecoder(E.Steane7()), 14, Bool[0,1,0,1,0,0]),
+        (css, 18, partial),
+        (GenericFallbackDecoder(E.parity_checks(E.Steane7())), 14, Bool[1,0,0,0,0,0]),
     )
-    out_ctd = trues(3, n)
-    ret_ctd = E.batchdecode!(out_ctd, ctd, synd_x)
-    @test ret_ctd === out_ctd
-    @test out_ctd == expected_ctd
+        s = length(missing)
+        zero_syndrome = falses(s)
+        out = trues(width)
+        @test isnothing(E.decode(decoder, missing))
+        @test isnothing(E.decode!(out, decoder, missing))
+        @test all(out)
+        @test E.decode!(out, decoder, zero_syndrome) === out
+        @test iszero(out)
 
-    # decode_batch alias
-    @test E.decode_batch(td, syndromes) == expected_batch
+        syndromes = stack([zero_syndrome, missing], dims=1)
+        @test E.batchdecode(decoder, syndromes) == falses(2, width)
+        @test size(E.batchdecode(decoder, falses(0, s))) == (0, width)
+        for threaded in (false, true)
+            results = fill(true, 2, width)
+            @test E.batchdecode!(results, decoder, syndromes; threaded) === results
+            @test iszero(results)
+            empty_results = falses(0, width)
+            @test E.batchdecode!(empty_results, decoder, falses(0, s); threaded) === empty_results
+        end
 
-    # decode_batch! alias
-    @test E.decode_batch!(trues(3, 2n), td, syndromes) == expected_batch
-    @test E.decode_batch!(Matrix{Bool}(undef,3,2n), td, syndromes; threaded=true) == expected_batch
-
-    # Wrong-dimension errors for TableDecoder batchdecode!
-    @test_throws ArgumentError E.batchdecode!(trues(2,2n), td, trues(3,s+1))
-    @test_throws ArgumentError E.batchdecode!(trues(1,2n), td, syndromes)
-    @test_throws ArgumentError E.batchdecode!(trues(2,1), td, syndromes)
-
-    # Wrong-dimension errors for ClassicalTableDecoder batchdecode!
-    @test_throws ArgumentError E.batchdecode!(trues(2,n), ctd, trues(3,cx+1))
-    @test_throws ArgumentError E.batchdecode!(trues(1,n), ctd, synd_x)
-    @test_throws ArgumentError E.batchdecode!(trues(2,1), ctd, synd_x)
-
-    # Wrong-dimension errors for CSSTableDecoder batchdecode!
-    @test_throws ArgumentError E.batchdecode!(trues(2,2n), csstd, trues(3,s+1))
-    @test_throws ArgumentError E.batchdecode!(trues(1,2n), csstd, syndromes)
-    @test_throws ArgumentError E.batchdecode!(trues(2,1), csstd, syndromes)
-
-    # Wrong-dimension errors for generic batchdecode
-    @test_throws ArgumentError E.batchdecode(td, trues(2,s+1))
+        for bad in (0, 1, s+1)
+            @test_throws ArgumentError E.decode!(out, decoder, falses(bad))
+            @test_throws ArgumentError E.batchdecode(decoder, falses(2, bad))
+            @test_throws ArgumentError E.batchdecode!(trues(2, width), decoder, falses(2, bad))
+        end
+        @test_throws ArgumentError E.decode!(trues(1), decoder, missing)
+        @test_throws ArgumentError E.batchdecode!(trues(1, width), decoder, syndromes)
+        @test_throws ArgumentError E.batchdecode!(trues(2, 1), decoder, syndromes)
+    end
 end
 
-@testset "decoder pipeline: batchdecode! threaded" begin
-    c = E.Steane7()
-    s = E.code_s(c)
-    n = E.code_n(c)
+function check_allocations(decoder, syndrome, width)
+    out = zeros(Bool, width)
+    samples = repeat(permutedims(syndrome), 128, 1)
+    results = zeros(Bool, 128, width)
+    E.decode!(out, decoder, syndrome)
+    E.batchdecode!(results, decoder, samples)
+    @test (@allocations E.decode!(out, decoder, syndrome)) == 0
+    @test (@allocations E.batchdecode!(results, decoder, samples)) == 0
+end
 
-    td = E.TableDecoder(c)
-    csstd = E.CSSTableDecoder(c)
-    Hx = E.parity_matrix_x(c)
-    cx = size(Hx, 1)
-    ctd = E.ClassicalTableDecoder(Matrix{Bool}(Hx))
-
-    syndromes = falses(3, s)
-    syndromes[2, 1] = true
-    syndromes[3, 2] = true
-
-    expected_batch = E.batchdecode(td, syndromes)
-
-    # Threaded with BitMatrix (should warn and fall back to serial)
-    @test_logs (:warn,) E.batchdecode!(falses(3,2n), td, syndromes; threaded=true)
-
-    # Threaded with Matrix{Bool}
-    out_threaded = Matrix{Bool}(undef, 3, 2n)
-    ret_threaded = E.batchdecode!(out_threaded, td, syndromes; threaded=true)
-    @test ret_threaded === out_threaded
-    @test out_threaded == expected_batch
-
-    # CSSTableDecoder threaded with BitMatrix
-    @test_logs (:warn,) E.batchdecode!(falses(3,2n), csstd, syndromes; threaded=true)
-
-    # CSSTableDecoder threaded with Matrix{Bool}
-    out_css_threaded = Matrix{Bool}(undef, 3, 2n)
-    ret_css_threaded = E.batchdecode!(out_css_threaded, csstd, syndromes; threaded=true)
-    @test ret_css_threaded === out_css_threaded
-    @test out_css_threaded == E.batchdecode(csstd, syndromes)
-
-    # ClassicalTableDecoder threaded with BitMatrix
-    synd_x = syndromes[:, 1:cx]
-    expected_ctd = vcat(
-        reshape(E.decode(ctd, synd_x[1,:]), 1, n),
-        reshape(E.decode(ctd, synd_x[2,:]), 1, n),
-        reshape(E.decode(ctd, synd_x[3,:]), 1, n),
+@testset "Concurrent table decoding" begin
+    code = E.Shor9()
+    H = Matrix{Bool}(E.parity_matrix_z(code))
+    for (make_decoder, width) in (
+        (() -> E.TableDecoder(code), 18),
+        (() -> E.CSSTableDecoder(code), 18),
+        (() -> E.ClassicalTableDecoder(H), 9),
     )
-    @test_logs (:warn,) E.batchdecode!(falses(3,n), ctd, synd_x; threaded=true)
+        reference = make_decoder()
+        decoder = make_decoder()
+        # Enumerate every syndrome, including misses, on a separate serial decoder.
+        s = size(E.parity_checks(decoder), 1)
+        syndromes = [isodd(i >> j) for i in 0:2^s-1, j in 0:s-1]
+        guesses = [E.decode(reference, row) for row in eachrow(syndromes)]
+        expected = stack([something(g, falses(width)) for g in guesses], dims=1)
+        @test E.batchdecode(decoder, syndromes) == expected
+        @test E.batchdecode(decoder, syndromes; threaded=true) == expected
+        check_allocations(decoder, syndromes[2, :], width)
 
-    # ClassicalTableDecoder threaded with Matrix{Bool}
-    out_ctd_threaded = Matrix{Bool}(undef, 3, n)
-    ret_ctd_threaded = E.batchdecode!(out_ctd_threaded, ctd, synd_x; threaded=true)
-    @test ret_ctd_threaded === out_ctd_threaded
-    @test out_ctd_threaded == expected_ctd
-end
+        # Neighbouring rows share words even through a view of a BitMatrix.
+        packed = trues(size(expected, 1)+2, width)
+        rows = @view packed[2:end-1, :]
+        @test E.batchdecode!(rows, decoder, syndromes; threaded=true) === rows
+        @test rows == expected
+        @test all(packed[[1,end], :])
 
-@testset "decoder pipeline: generic AbstractSyndromeDecoder fallback" begin
-    c = E.Steane7()
-    H = E.parity_checks(c)
-    s = E.code_s(c)
-    n = E.code_n(c)
-    d = GenericFallbackDecoder(H, n)
-
-    # generic decode! (success case)
-    out = trues(2n)
-    ret = E.decode!(out, d, falses(s))
-    @test ret === out
-    @test out == falses(2n)
-
-    # generic batchdecode
-    syndromes = falses(3, s)
-    syndromes[2, 1] = true
-    result = E.batchdecode(d, syndromes)
-    @test result == falses(3, 2n)
-
-    # generic batchdecode! serial
-    out_batch = trues(3, 2n)
-    ret_batch = E.batchdecode!(out_batch, d, syndromes)
-    @test ret_batch === out_batch
-    @test out_batch == falses(3, 2n)
-
-    # generic batchdecode! threaded (no specialized batchdecode! -> generic fallback with warning)
-    @test_logs (:warn,) E.batchdecode!(Matrix{Bool}(undef,3,2n), d, syndromes; threaded=true)
-
-    # Wrong-dimension errors for generic batchdecode
-    @test_throws ArgumentError E.batchdecode(d, trues(2,s+1))
-
-    # Wrong-dimension errors for generic batchdecode!
-    @test_throws ArgumentError E.batchdecode!(trues(3,2n), d, trues(2,s+1))
-    @test_throws ArgumentError E.batchdecode!(trues(2,2n), d, syndromes)
-    @test_throws ArgumentError E.batchdecode!(trues(3,1), d, syndromes)
-end
-
-@testset "decoder pipeline: decode_batch aliases" begin
-    c = E.Steane7()
-    s = E.code_s(c)
-    n = E.code_n(c)
-    td = E.TableDecoder(c)
-
-    syndromes = falses(3, s)
-    syndromes[2, 1] = true
-
-    expected = E.batchdecode(td, syndromes)
-    @test E.decode_batch(td, syndromes) == expected
-    @test E.decode_batch!(trues(3, 2n), td, syndromes) == expected
-    @test E.decode_batch!(Matrix{Bool}(undef,3,2n), td, syndromes; threaded=true) == expected
-end
-
-@testset "decoder pipeline: ClassicalTableDecoder edge cases" begin
-    custom_H = Bool[1 0 0 0; 0 1 0 0; 0 0 1 0; 0 0 0 1; 1 1 1 1]
-    ctd = E.ClassicalTableDecoder(custom_H)
-    Hrows, Hcols = size(custom_H)
-
-    # Zero syndrome should return zero correction
-    @test E.decode!(trues(Hcols), ctd, falses(Hrows)) == falses(Hcols)
-
-    # Syndrome [1,0,0,0,1] is in table (column 1) -> correct qubit 1
-    result1 = E.decode!(trues(Hcols), ctd, Bool[1,0,0,0,1])
-    @test result1[1] == 1
-    @test sum(result1) == 1
-
-    # Syndrome [0,0,0,1,1] is in table (column 4) -> correct qubit 4
-    result4 = E.decode!(trues(Hcols), ctd, Bool[0,0,0,1,1])
-    @test result4[4] == 1
-    @test sum(result4) == 1
-
-    # Missing syndrome returns nothing
-    @test isnothing(E.decode!(trues(Hcols), ctd, Bool[0,0,0,0,1]))
+        tasks = map(1:8) do task
+            Threads.@spawn begin
+                out = zeros(Bool, width)
+                results = Matrix{Bool}(undef, size(expected))
+                for iteration in 1:8
+                    for i in task:8:length(guesses)
+                        row = @view syndromes[i, :]
+                        E.decode(decoder, row) == guesses[i] || return false
+                        guess = E.decode!(out, decoder, row)
+                        guess == guesses[i] || return false
+                    end
+                    yield()
+                    E.batchdecode!(results, decoder, syndromes; threaded=iseven(iteration))
+                    results == expected || return false
+                end
+                return true
+            end
+        end
+        @test all(fetch.(tasks))
+    end
 end
