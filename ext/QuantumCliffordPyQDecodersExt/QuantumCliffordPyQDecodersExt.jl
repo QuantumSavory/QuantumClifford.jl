@@ -12,28 +12,28 @@ include("../python_decoder.jl")
 
 abstract type PyBP <: AbstractSyndromeDecoder end
 
-struct PyBeliefPropDecoder <: PyBP # TODO all these decoders have the same fields, maybe we can factor out a common type
+struct PyBeliefPropDecoder{H} <: PyBP # TODO all these decoders have the same fields, maybe we can factor out a common type
     code
-    H
+    H::H
     Hx
     Hz
-    nx
-    nz
+    nx::Int
+    nz::Int
     faults_matrix
-    pyx
-    pyz
+    pyx::Py
+    pyz::Py
 end
 
-struct PyBeliefPropOSDecoder <: PyBP # TODO all these decoders have the same fields, maybe we can factor out a common type
+struct PyBeliefPropOSDecoder{H} <: PyBP # TODO all these decoders have the same fields, maybe we can factor out a common type
     code
-    H
+    H::H
     Hx
     Hz
-    nx
-    nz
+    nx::Int
+    nz::Int
     faults_matrix
-    pyx
-    pyz
+    pyx::Py
+    pyz::Py
 end
 
 function PyBeliefPropDecoder(c; maxiter=nothing, bpmethod=nothing, errorrate=nothing)
@@ -80,16 +80,16 @@ end
 
 parity_checks(d::PyBP) = d.H
 
-struct PyMatchingDecoder <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
+struct PyMatchingDecoder{H} <: AbstractSyndromeDecoder # TODO all these decoders have the same fields, maybe we can factor out a common type
     code
-    H
+    H::H
     Hx
     Hz
-    nx
-    nz
+    nx::Int
+    nz::Int
     faults_matrix
-    pyx
-    pyz
+    pyx::Py
+    pyz::Py
 end
 
 function PyMatchingDecoder(c; weights=nothing)
@@ -122,9 +122,36 @@ function decode(d::Union{PyBP, PyMatchingDecoder}, syndrome_sample)
     end
 end
 
+function _syndrome_views(d, syndrome_samples)
+    # PythonCall can share strided matrices, but packed bits and indexed
+    # views need a dense buffer for NumPy.
+    rows = syndrome_samples isa StridedMatrix ? syndrome_samples : Matrix(syndrome_samples)
+    return @view(rows[:, 1:d.nx]), @view(rows[:, d.nx+1:end])
+end
+
+# Python ldpc decodes one syndrome at a time. Stream its guesses into one
+# NumPy array per half so only the batch crosses the Julia/Python boundary.
+function _decode_rows(decoder, rows, dtype)
+    guesses = pybuiltins.map(decoder.decode, np.asarray(rows))
+    return PyArray{Bool,2}(np.fromiter(guesses, dtype, size(rows, 1)))
+end
+
+function batchdecode(d::PyBP, syndrome_samples)
+    s, n = size(d.H)
+    samples, cols = size(syndrome_samples)
+    cols == s || throw(ArgumentError(lazy"The syndromes given to `batchdecode` have the wrong dimensions. The syndrome length is $(cols) while it should be $(s)"))
+    results = falses(samples, 2n)
+    row_x, row_z = _syndrome_views(d, syndrome_samples)
+    _with_python_decoder() do
+        dtype = np.dtype((np.bool_, (n,)))
+        results[:, n+1:2n] = _decode_rows(d.pyx, row_x, dtype)
+        results[:, 1:n] = _decode_rows(d.pyz, row_z, dtype)
+    end
+    return results
+end
+
 function batchdecode(d::PyMatchingDecoder, syndrome_samples)
-    row_x = @view syndrome_samples[:,1:d.nx]
-    row_z = @view syndrome_samples[:,d.nx+1:end]
+    row_x, row_z = _syndrome_views(d, syndrome_samples)
     return _with_python_decoder() do
         guess_z_errors = PythonCall.PyArray(d.pyx.decode_batch(row_x))
         guess_x_errors = PythonCall.PyArray(d.pyz.decode_batch(row_z))

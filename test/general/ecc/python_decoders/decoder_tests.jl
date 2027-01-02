@@ -37,6 +37,38 @@
         end
     end
 
+    @testset "Batched Python decoding" begin
+        using QuantumClifford.ECC: decode, batchdecode
+        code = Surface(3, 4)
+        syndromes = Matrix{Bool}(permutedims(QuantumClifford.stab_to_gf2(parity_checks(code))))
+        function allocations(d, input)
+            batchdecode(d, input)
+            minimum((@allocations batchdecode(d, input)) for _ in 1:3)
+        end
+        for decoder in (PyBeliefPropDecoder, PyBeliefPropOSDecoder, PyMatchingDecoder)
+            matching = decoder === PyMatchingDecoder
+            d = matching ? decoder(code) : decoder(code; errorrate=0.01)
+            expected = stack(row -> decode(d, row), eachrow(syndromes); dims=1)
+            @test !iszero(expected)
+            guesses = batchdecode(d, syndromes)
+            @test guesses isa (matching ? Matrix{UInt8} : BitMatrix)
+            @test guesses == expected
+            @test batchdecode(d, BitMatrix(syndromes)) == expected
+            @test batchdecode(d, UInt8.(syndromes)) == expected
+            rows = [3, 1, 2]
+            @test batchdecode(d, view(syndromes, rows, :)) == expected[rows, :]
+            @test batchdecode(d, syndromes[1:0, :]) == expected[1:0, :]
+            if !matching
+                @test_throws ArgumentError batchdecode(d, syndromes[:, 1:end-1])
+            end
+
+            # Allow for small variations in PythonCall bookkeeping between batches.
+            small = allocations(d, syndromes)
+            large = allocations(d, repeat(syndromes, 8, 1))
+            @test large <= small + size(syndromes, 1)
+        end
+    end
+
     @testset "matching decoder, good as long as column weight of the code is limited" begin
         codes = [
                  Toric(8,8),
