@@ -394,76 +394,82 @@ julia> code_n(c), code_k(c), distance(c, DistanceMIPAlgorithm(solver=HiGHS))
 (108, 12, 6)
 ```
 
-### Small Groups
+### A small group and its presentation
 
-Two group algebra codes are defined by specifying polynomials made out of group
-generators (hence the "group algebra" in the name). It is not sufficient to just
-pick a group, rather you need specific choices for the generators, usually doneby
-specifying a ["group presentation"](https://en.wikipedia.org/wiki/Presentation_of_a_group).
+Consider the [[72, 8, 9]] code in the fourth block of Table I of [lin2024quantum](@cite).
+Its two polynomials use the generators of the nonabelian group
+`⟨s, r | s⁴ = r⁹ = 1, s⁻¹rs = r⁻¹⟩`. This [presentation](https://en.wikipedia.org/wiki/Presentation_of_a_group)
+specifies generators and their defining relations. The small-group ID `(36, 1)`
+identifies the group up to isomorphism, but does not tell us which elements to use
+for `s` and `r`. Substituting different generators can change the code.
 
-A "group presentation" is a set of generators together with a list of relations obeyed
-by these generators. The `Oscar` package has the tooling necessary to define such
-presentations succinctly and directly via finitely presented groups, but it is a rather
-heavy package. The much lighter package `Hecke` provides for an easy way to get sets of
-generators for many "small groups", but we need to verify which set of generators obey
-the relations we want (as there can be many different sets of generators for the same
-group) — nonetheless, if we manually confirm the relations, we can use `Hecke` directly.
+With Hecke alone we can look up the group and check the generators before
+forming the polynomials. We pass `DB` explicitly because Oscar adds a more
+specific two-integer method to the same `small_group` function. That method
+can return a different generating set even when called as `Hecke.small_group`.
 
-Below we show how you can use the lighter package `Hecke` to pick some of the pre-defined
-"small groups" in it, however, as we mentioned, it is important to verify that the set of
-generators you get is actually the one obeying the relations specific to the presentation
-we want. All examples are of codes discovered in [lin2023quantumtwoblockgroupalgebra](@cite).
+```jldoctest smallgroup
+julia> using QuantumClifford.ECC; import Hecke
 
-#### Example
+julia> G = Hecke.small_group(36, 1; DB=Hecke.DefaultSmallGroupDB());
 
-Here is an example of `[[72, 8, 9]]` non-abelian 2BGA code with presentation `⟨r, s|s⁴, r⁹,s⁻¹rsr⟩`.
+julia> s, r = Hecke.gens(G);
 
-```jldoctest
-julia> using QuantumClifford.ECC; using QuantumClifford;
+julia> Hecke.order(G), Hecke.order(s), Hecke.order(r), s^-1*r*s == r^-1
+(36, 4, 9, true)
 
-julia> import Hecke: small_group, gens, group_algebra, GF, DefaultSmallGroupDB, MultTableGroup;
+julia> A = Hecke.group_algebra(Hecke.GF(2), G);
 
-julia> m, n = 4, 9;
+julia> x, y = A(s), A(r);
 
-julia> l = 36;
+julia> a = 1 + x + y + x*y^6;
 
-julia> group_id = 1;
+julia> b = 1 + x^2*y + x^2*y^6 + y^2;
 
-julia> G = small_group(l, group_id; DB = DefaultSmallGroupDB());
+julia> c = two_block_group_algebra_code(a, b);
 
-julia> typeof(G)
-MultTableGroup
-
-julia> GA = group_algebra(GF(2), G);
-
-julia> s, r = gens(GA);
-
-julia> s^m == r^n == s^-1*r*s*r
-true
-
-julia> a = 1 + s + r + s*r^6;
-
-julia> b = 1 + s^2*r + s^2*r^6 + r^2;
-
-julia> c = two_block_group_algebra_code(a,b);
-
-julia> import HiGHS
-
-julia> code_n(c), code_k(c), distance(c, DistanceMIPAlgorithm(solver=HiGHS))
-(72, 8, 9)
+julia> code_n(c), code_k(c)
+(72, 8)
 ```
 
-!!! danger
-    When both `Oscar` and `Hecke` are imported, `Oscar`'s `small_group` implementation
-    takes precedence. This matters specifically when using `Hecke.small_group` to construct
-    groups, as it produces a `MultTableGroup` whose generators satisfy the user-provided
-    presentation. By contrast, `Oscar`'s implementation yields a `PcGroup` with potentially
-    different set of generators that may not satisfy the group presentation. For codes where
-    satisfying the group presentations is essential (particularly when using `Hecke`'s `small_group`),
-    we recommend either: (1) working without using `Oscar`, or (2) explicitly invoking `Hecke`'s
-    implementation through `Hecke.DefaultSmallGroupDB`.
+To compare the two constructions, label the basis of each group algebra by
+the same 36 words `s^i*r^j`. Reorder the check rows and both blocks of qubit
+columns in this order for both X and Z.
 
-See also: [`QuantumClifford.ECC.LPCode`](@ref), [`generalized_bicycle_codes`](@ref), [`bicycle_codes`](@ref), [`haah_cubic_codes`](@ref).
+```jldoctest smallgroup
+julia> function ordered_checks(c, A, s, r)
+           basis = Hecke.basis(A)
+           p = [findfirst(==(A(s^i*r^j)), basis) for i in 0:3 for j in 0:8]
+           @assert isperm(p)
+           cols = [p; p .+ 36]
+           return parity_matrix_x(c)[p, cols], parity_matrix_z(c)[p, cols]
+       end;
+
+julia> X, Z = ordered_checks(c, A, s, r);
+
+julia> iszero(mod.(X * Z', 2))
+true
+```
+
+With Oscar we can impose the relations directly. The Oscar method of
+[`twobga_from_fp_group`](@ref QuantumClifford.ECC.twobga_from_fp_group(::QuantumCliffordOscarExt.VectorFPGroupElem,::QuantumCliffordOscarExt.VectorFPGroupElem,::QuantumCliffordOscarExt.FqFieldFPGroupAlgebra))
+takes each polynomial as a list of group elements with coefficient one.
+The resulting X and Z checks agree entry by entry in the common basis.
+
+```jldoctest smallgroup
+julia> if Base.find_package("Oscar") !== nothing
+           import Oscar
+           F = Oscar.free_group(["s", "r"])
+           s, r = Oscar.gens(F)
+           H, = Oscar.quo(F, [s^4, r^9, s^-1*r*s*r])
+           s, r = Oscar.gens(H)
+           B = Hecke.group_algebra(Hecke.GF(2), H)
+           a = [one(H), s, r, s*r^6]
+           b = [one(H), s^2*r, s^2*r^6, r^2]
+           d = twobga_from_fp_group(a, b, B)
+           @assert ordered_checks(d, B, s, r) == (X, Z)
+       end
+```
 """
 function two_block_group_algebra_code(a::GroupAlgebraElem, b::GroupAlgebraElem)
     LPCode([a;;], [b;;])
