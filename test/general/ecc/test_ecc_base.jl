@@ -238,10 +238,6 @@ b_gb₃ = 1 + x^6
 c_gb₃ = GeneralizedBicycle(a_gb₃, a_gb₃, l_gb₃)
 p_gb₃ = one(R) + x
 
-# Add some codes that require Oscar, hence do not work on Windows
-
-test_twobga_codes = []
-
 # La-cross code polynomial
 F = GF(2)
 R, x = polynomial_ring(F, "x")
@@ -287,7 +283,6 @@ const code_instance_args = Dict(
     :CSS => (c -> (parity_matrix_x(c), parity_matrix_z(c))).([Shor9(), Steane7(), Toric(4, 4)]),
     :Concat => [(Perfect5(), Perfect5()), (Perfect5(), Steane7()), (Steane7(), Cleve8()), (Toric(2, 2), Shor9())],
     :CircuitCode => random_circuit_code_args,
-    :LPCode => (c -> (c.A, c.B)).(vcat(LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes, test_hcubic_codes, test_twobga_codes, test_honeycomb_color_codes, test_nonabelian_codes, other_lifted_product_codes)),
     :QuantumReedMuller => [(3,), (4,), (5,)],
     :Triangular488 => [(3,), (5,), (7,), (9,), (11,)],
     :Triangular666 => [(3,), (5,), (7,), (9,), (11,)],
@@ -416,8 +411,6 @@ if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
     a = [one(G), r^4]
     b = [one(G), s*r^3, s*r^6, r^4, s*r^7, s*r^2]
     nonabel4 = twobga_from_fp_group(a, b, GA)
-
-    append!(test_twobga_codes, [t1b1, t1b3, tb21, tb22, dprod1, dprod2, nonabel1, nonabel2, nonabel3, nonabel4])
 
     # Homological Product Codes
     # [[117, 9, 4]] from [xu2024fastparallelizablelogicalcomputation](@cite)
@@ -616,9 +609,18 @@ if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
         :MultivariateMulticycle =>[([l_mm₁,m_mm₁], [A_mm₁, B_mm₁]), ([l_mm₂,m_mm₂], [A_mm₂, B_mm₂]), ([ℓ_mm₃, m_mm₃, p_mm₃], [A_mm₃, B_mm₃, C_mm₃]), ([ℓ_mm₄, m_mm₄, p_mm₄], [A_mm₄, B_mm₄, C_mm₄])]
     )
     merge!(code_instance_args, oscar_code_instance_args)
+    return (; t1b1, t1b3, tb21, tb22, dprod1, dprod2, nonabel1, nonabel2, nonabel3, nonabel4)
   end
-  load_oscar_codes()
+  test_twobga_codes = load_oscar_codes()
+else
+  test_twobga_codes = (;)
 end
+
+# Register lifted products once both the Hecke and optional Oscar fixtures are available.
+code_instance_args[:LPCode] = [(c.A, c.B) for c in vcat(
+    LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes,
+    test_hcubic_codes, test_twobga_codes..., test_honeycomb_color_codes,
+    test_nonabelian_codes, other_lifted_product_codes)]
 
 function concretesubtypes(T::DataType)
     concrete = []
