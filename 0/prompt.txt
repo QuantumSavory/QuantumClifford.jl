@@ -1,0 +1,35 @@
+You are in your assigned worktree at /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc-tesseract-01a2d4b3 (physical path /home/stefan/.codex/worktrees/qc-tesseract-01a2d4b3/QuantumClifford.jl). Use it directly and do not recurse. The complete task follows.
+
+# Fix Tesseract correction indexing in QuantumClifford.jl
+
+Fix the existing wrong-correction bug in ext/QuantumCliffordPyTesseractDecoderExt/QuantumCliffordPyTesseractDecoderExt.jl on current master. Prepare a small upstream PR with regression tests. Keep closed PR #668 closed and leave its proposed defaults, search options, instrumentation and batch changes out of scope. Do not merge or close anything.
+
+## Workspace and verification
+
+This is a single assignment in QuantumSavory/QuantumClifford.jl. Read the following guides before working.
+
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/.agents/docs/entire.md
+
+Use gh for live GitHub state and fetch origin/master from /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/QuantumClifford.jl. Recheck the current head, relevant discussion and any superseding work before proceeding. Use your own fresh worktree under /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/ with a unique Krastanov/<agent name>/ branch. Check status before editing and leave the primary checkout and all other worktrees untouched. If you are already in the assigned worktree, use it directly and do not recurse. Otherwise start the guide's fresh worktree session with the following command, passing this complete prompt verbatim on stdin and indicating that the session is in its assigned worktree. Monitor it to completion and return the result here.
+
+```sh
+codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"' -
+```
+
+Read test/README.md and test/runtests.jl. Instantiate the root workspace to use local QECCore. Use JULIA_NUM_THREADS=2 and limit precompilation and ParallelTestRunner workers while the other assignments run. Confirm discovery and actual execution separately. Start with these commands and follow with focused selectors and the relevant broader suite. Report skips, failures, versions, head SHAs and the exact test commands used. Do not count a skipped or undiscovered file as passing.
+
+```sh
+export JULIA_NUM_THREADS=2 JULIA_NUM_PRECOMPILE_TASKS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl --list
+```
+
+## Reproduce and fix
+
+- Inspect https://github.com/quantumlib/tesseract-decoder/pull/186 and the actual installed Python wheel and PyTesseractDecoder.jl wrapper. Modern decode_to_errors returns zero-based error indices in the original flattened detector error model (DEM). The Julia extension currently builds error_to_column from compiled.errors, whose entries can be removed or merged. Verify this before editing. Record the installed versions and establish which API behavior the supported dependency range permits.
+- First reproduce on unmodified master with valid nonzero syndromes. Try Surface(3,3) with 26 priors, first 0.0 and all others 0.02. For the syndrome of column 2, the current output can select column 3. Also try Shor9() with uniform 0.02 priors, especially column 13 where the correction can be empty. Exercise all positive-prior single-error columns in both examples. Use the parity checks to verify syndrome reconstruction independently, allowing degenerate corrections. Check logical effects where justified. Cover scalar and batch results, including a control without preprocessing changes.
+- Trace the mapping from each emitted DEM error instruction to its physical Julia column. Handle skipped targetless columns, removed zero priors, merged equivalent errors, indexing and unexpected indices explicitly. Avoid silently dropping a valid correction. Choose the smallest robust compatibility policy for older wheels, with evidence. A Julia wrapper version alone may not constrain the Python wheel. Avoid unrelated dependency or API changes.
+- Preserve the #815 guard, documented GIL discipline, batch output views and public defaults. Verify #744 fallback behavior where relevant. Run the focused tests and then `julia --project=test test/runtests.jl --jobs=1 general/ecc/python_decoders` including the bounded concurrency test. Use an external timeout for any additional threaded experiment.
+- Have an independent reviewer challenge the mapping, compatibility choices and regression tests. Review the diff, add a concise user-facing changelog entry, and follow the Entire guide for capture and verification before and after pushing. When the fix is ready, promptly create the PR per the workspace guide, even if slower checks are ongoing. Return the PR link, evidence before and after, remaining risks, and CI status. Avoid unrelated changes.

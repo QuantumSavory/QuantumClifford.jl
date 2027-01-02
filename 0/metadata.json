@@ -1,0 +1,62 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBABKFZY2GPCXBT122DX2240",
+  "session_id": "01a2d4b4-b6fe-7ce2-b0ed-93047a14df5b",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T04:47:54.036742446Z",
+  "branch": "Krastanov/codex-tess-01a2d4b3/fix-dem-indexing",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "CHANGELOG.md",
+    "ext/QuantumCliffordPyTesseractDecoderExt/QuantumCliffordPyTesseractDecoderExt.jl",
+    "test/general/ecc/python_decoders/tesseract_tests.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "63f984c703f9",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 80714,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2251283,
+    "output_tokens": 11105,
+    "api_call_count": 41,
+    "subagent_tokens": {
+      "input_tokens": 94191,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1021562,
+      "output_tokens": 5627,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 80714,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2251283,
+    "output_tokens": 11105,
+    "api_call_count": 41,
+    "subagent_tokens": {
+      "input_tokens": 94191,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1021562,
+      "output_tokens": 5627,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 6,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
