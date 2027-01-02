@@ -299,21 +299,23 @@ const code_instance_args = Dict(
     :ExtendedGeneralizedBicycle => [(c_gb₁, 2, p_gb₁), (c_gb₂, 3, p_gb₂), (c_gb₃, 4, p_gb₃)]
 )
 
-if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
-   !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11" &&
-   !isnothing(Base.get_extension(QuantumClifford, :QuantumCliffordOscarExt))
+const oscar_enabled = get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
+    !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11" &&
+    !isnothing(Base.get_extension(QuantumClifford, :QuantumCliffordOscarExt))
+
+if oscar_enabled
   import Oscar: free_group, cyclic_group, direct_product, small_group_identification, describe, order, gens, quo,
   polynomial_ring, matrix, GF, transpose, laurent_polynomial_ring, ideal
   function load_oscar_codes()
     #@info "Add group theoretic codes requiring Oscar"
-    # [[72, 8, 9]] 2BGA code taken from Table I Block 1 of [lin2024quantum](@cite)
+    # Cyclic [[72, 8, 9]] 2BGA code taken from Table I Block 1 of [lin2024quantum](@cite)
     F = free_group(["r"])
     r = gens(F)[1]
     G, = quo(F, [r^36])
     GA = group_algebra(GF(2), G)
     r = gens(G)[1]
     a = [one(G), r^28]
-    b = [one(G), r, r^18, r^12, r^29, r^14]
+    b = [one(G), r^9, r^18, r^12, r^29, r^14]
     t1b1 = twobga_from_fp_group(a, b, GA)
 
     # [[54, 6, 9]] 2BGA code taken from Table I Block 3 of [lin2024quantum](@cite)
