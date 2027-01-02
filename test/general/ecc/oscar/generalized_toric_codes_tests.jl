@@ -130,6 +130,10 @@
                 @test computed_rank == code_n(c) - code_k(c)
                 @test code_n(c) == n == code_n(stab)
                 @test code_k(c) == k == code_k(stab)
+                # Table I continues the distance checks below with two distance-eight codes.
+                if n in (70, 72)
+                    @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 8
+                end
                 @test stab_looks_good(stab, remove_redundant_rows=true) == true
             end
         end
