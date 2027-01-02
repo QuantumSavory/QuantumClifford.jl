@@ -2,7 +2,7 @@
     using QuantumClifford.ECC
     using QuantumClifford.ECC: AbstractECC
 
-    include("../test_ecc_base.jl")
+    include("test_ecc_base.jl")
 
     function is_css_matrix(H)
         nrows, ncols = size(H)

@@ -21,20 +21,6 @@ const BACKEND_PREFIXES = (
     "KernelAbstractions/OpenCL/",
 )
 const PYTHON_PREFIX = "general/ecc/python_decoders/"
-const OSCAR_PREFIXES = ("general/oscar/", "general/ecc/oscar/", "slow/ecc/oscar/")
-const OSCAR_ONLY_TESTS = (
-    "slow/ecc/oscar/toric_and_tricycle_tests",
-    "general/oscar/closure_boxes_tests",
-    "general/ecc/oscar/2bga_abelian_presentation_tests",
-    "general/ecc/oscar/2bga_small_group_tests",
-    "general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",
-    "general/ecc/oscar/d_dimensional_codes_tests",
-    "general/ecc/oscar/dihedral2bga_tests",
-    "general/ecc/oscar/dihedral_semidirect_products_tests",
-    "general/ecc/oscar/generalized_toric_codes_tests",
-    "general/ecc/oscar/trivariate_tricycle_tests",
-    "slow/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",
-)
 
 const DOWNGRADE_TEST = get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") == "true"
 const OSCAR_SUPPORTED =
@@ -64,7 +50,9 @@ else
     end
 
     if !OSCAR_SUPPORTED
-        foreach(name -> delete!(testsuite, name), OSCAR_ONLY_TESTS)
+        filter!(testsuite) do (name, _)
+            !occursin("/oscar/", name)
+        end
     end
     if !PYTHON_SUPPORTED
         filter!(testsuite) do (name, _)
@@ -75,7 +63,7 @@ else
         delete!(testsuite, "general/aqua_tests")
     end
     if DOWNGRADE_TEST
-        delete!(testsuite, "general/oscar/doctests_tests")
+        delete!(testsuite, "general/generic/doctests_tests")
     end
     if !(Sys.islinux() && Int === Int64)
         delete!(testsuite, "general/bitpack_tests")
@@ -85,7 +73,7 @@ else
         if PYTHON_SUPPORTED && startswith(name, PYTHON_PREFIX)
             return TEST_PROJECTS["python_decoders"]
         elseif OSCAR_SUPPORTED &&
-               any(prefix -> startswith(name, prefix), OSCAR_PREFIXES)
+               (occursin("/oscar/", name) || occursin("/generic/", name))
             return TEST_PROJECTS["oscar"]
         elseif startswith(name, "jet")
             return TEST_PROJECTS["jet"]

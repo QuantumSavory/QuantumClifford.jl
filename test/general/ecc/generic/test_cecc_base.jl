@@ -12,7 +12,8 @@ import LinearAlgebra
 
 include("test_ecc_base.jl")
 
-# generate instances of all implemented codes to make sure nothing skips being checked
+# Outside oscar/ directories, only test_ecc_base.jl and test_cecc_base.jl
+# may check Oscar availability to decide which code instances to construct.
 
 # Goppa Codes
 m₁ = 4

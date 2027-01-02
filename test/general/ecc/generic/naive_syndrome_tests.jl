@@ -2,7 +2,7 @@
     using QuantumClifford.ECC
     using QuantumClifford.ECC: AbstractECC
 
-    include("../test_ecc_base.jl")
+    include("test_ecc_base.jl")
 
     codes = all_testable_code_instances(; maxn=100)
 

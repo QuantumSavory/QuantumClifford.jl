@@ -3,7 +3,7 @@
     using QuantumClifford.ECC
     using QuantumClifford.ECC: AbstractECC
 
-    include("../test_ecc_base.jl")
+    include("test_ecc_base.jl")
 
     using QuantumClifford: Tableau
     reinterpret_frame(frame) = PauliFrame(reinterpret_stab(frame.frame), copy(frame.measurements))

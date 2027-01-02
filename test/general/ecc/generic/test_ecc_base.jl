@@ -10,7 +10,8 @@ import Nemo: GF, Native
 import LinearAlgebra
 import Hecke: group_algebra, abelian_group, gens, quo, one, small_group, polynomial_ring, GF, matrix, quo
 
-# generate instances of all implemented codes to make sure nothing skips being checked
+# Outside oscar/ directories, only test_ecc_base.jl and test_cecc_base.jl
+# may check Oscar availability to decide which code instances to construct.
 
 const H1 = sparse(Bool[1 0 1 0; 0 1 0 1; 1 1 0 0]);
 

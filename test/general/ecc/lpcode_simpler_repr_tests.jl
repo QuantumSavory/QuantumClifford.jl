@@ -7,7 +7,7 @@ import Hecke
 const QuantumCliffordHeckeExt = Base.get_extension(QuantumClifford, :QuantumCliffordHeckeExt)
 
 @testset "ECC LPCode representations of commutative algebras" begin
-    include("../test_ecc_base.jl")
+    include("generic/test_ecc_base.jl")
 
     codes = vcat(LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes, test_hcubic_codes, test_honeycomb_color_codes);
 
