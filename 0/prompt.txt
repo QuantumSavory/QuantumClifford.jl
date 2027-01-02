@@ -1,0 +1,40 @@
+You are in your assigned worktree at /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc390-lyra-1564/QuantumClifford.jl. Use it directly, do not recurse. This session is responsible for the assignment below including delegating integration and independent review. Keep evidence files in /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc390-lyra-1564/review, outside the worktree, where original.diff and provenance.log are available. Do not make remote changes.
+
+# Review draft #390 after the Hecke and Oscar changes
+
+Review https://github.com/QuantumSavory/QuantumClifford.jl/pull/390 privately for me. Keep this PR in draft. The starting head observed was 7b77bb7e. Check the live head again. Keep this assignment to review and local test migration. Do not push, post a review or comment, change a draft or branch on GitHub, open a replacement PR, merge or close anything. Leave the local integration available for inspection.
+
+## Workspace and verification
+
+This is a single assignment in QuantumSavory/QuantumClifford.jl. Read the following guides before working.
+
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md
+- /home/stefan/Documents/ScratchSpace/julia_open_source_work/.agents/docs/entire.md
+
+Use gh for live GitHub state and fetch origin/master from /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/QuantumClifford.jl. Recheck the current head, relevant discussion and any superseding work before proceeding. Use your own fresh worktree under /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/ with a unique Krastanov/<agent name>/ branch. Check status before editing and leave the primary checkout and all other worktrees untouched. If you are already in the assigned worktree, use it directly and do not recurse. Otherwise start the guide's fresh worktree session with the following command, passing this complete prompt verbatim on stdin and indicating that the session is in its assigned worktree. Monitor it to completion and return the result here.
+
+```sh
+codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"' -
+```
+
+Read test/README.md and test/runtests.jl. Instantiate the root workspace to use local QECCore. Use JULIA_NUM_THREADS=2 and limit precompilation and ParallelTestRunner workers while the other assignments run. Confirm discovery and actual execution separately. Start with these commands and follow with focused selectors and the relevant broader suite. Report skips, failures, versions, head SHAs and the exact test commands used. Do not count a skipped or undiscovered file as passing.
+
+```sh
+export JULIA_NUM_THREADS=2 JULIA_NUM_PRECOMPILE_TASKS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl --list
+```
+
+## How to review
+
+First address the switch to ParallelTestRunner in #817. Record the original PR diff against its merge base and its provenance, then integrate the work locally on fresh origin/master, preserving attribution and current tests. Use one subagent for local integration and test migration in the assigned worktree and a separate independent read-only reviewer for correctness. Give the latter the original diff, local migration and source references. Allow only one writer at a time. Avoid nested worktree creation. Distinguish original problems, changes required by master and consequences of your reconstruction. Keep any experimental fixes separate so they cannot mask findings.
+
+Use the root suite's @testset conventions. Confirm that migrated tests appear in --list and assert the intended examples, including any applicable downgrade and optional-dependency exclusions. Run `julia --project=test test/runtests.jl --jobs=1 <selector>` with each relevant prefix, followed by appropriate broader tests. Use the separate QECCore TestItemRunner only if needed. Compare CI cost with existing tests. Report any substantive behavior changes, breaking changes, duplication, missing coverage or nonidiomatic Julia. Return prioritized findings with file and line links, reproducible evidence, the smallest coherent corrections and a verdict on whether to keep, revise, merge after migration, or retire this PR. Include the worktree path and review git diff and status.
+
+## Checks specific to #390
+
+- Read [the maintainer's test-tag request](https://github.com/QuantumSavory/QuantumClifford.jl/pull/390#issuecomment-3702935718), the history around #391, #394, #511 and #813, and the landed changes in #406, #797 and #867. Determine the remaining value of the explicit Oscar free-group presentations compared with Hecke small groups. #798 owns the separate Table III review.
+- Port test/test_ecc_2bga_group_presentation.jl locally. For new Oscar-only files use test/general/ecc/oscar/*_tests.jl and check the OSCAR_ONLY_TESTS registration in test/runtests.jl. Verify that the Oscar environment is selected and that unsupported configurations exclude the tests. A green run without this file is insufficient. Cross-check test/general/ecc/{small_groups_tests.jl,oscar/2bga_small_group_tests.jl,lin_bicycle_cases.jl,test_ecc_base.jl} and test/slow/ecc/lin_bicycle_tests.jl. Run the migrated selector and relevant comparison tests. Consider the existing twobga_from_fp_group helper instead of a concrete GroupAlgebra signature.
+- Map all 14 proposed examples to [Lin and Pryadko, Table I](https://arxiv.org/pdf/2306.16400#page=12). Provide a compact row-by-row inventory of new coverage, duplication, omissions and discrepancies. Equal n, k, d or group IDs alone do not imply identical presentations or supports. Check defining relations, element orders, generator choices, ordered noncommuting products, CSS commutation and X/Z parity matrices under a common basis when applicable.
+- Investigate the cyclic 72-qubit Block 1 example. The draft and test/general/ecc/test_ecc_base.jl use r where the paper and #406 use r^9. Verify the source and actual consequences. Distinguish it from the nonabelian 72-qubit code with the same parameters. Separate any pre-existing fixture error from the PR's changes and recommend the smallest subset of tests worth keeping. Distinguish verified distances from labels or structural checks and avoid duplicating expensive solves without a reason.
