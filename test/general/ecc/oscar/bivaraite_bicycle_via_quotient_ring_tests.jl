@@ -1,3 +1,5 @@
+include("bivariate_bicycle_cases.jl")
+
 @testset "ECC Bivaraite Bicycle" begin
     using Oscar
     using Hecke
@@ -17,6 +19,7 @@
         B = S(y^3 + x + x^2)
         c = BivariateBicycleViaPoly(l, m, A, B)
         @test code_n(c) == 72 && code_k(c) == 12
+        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 6
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
         A = Hx[:,1:n]
@@ -43,13 +46,8 @@
         @test iszero(A*B+B*A) == iszero(2*A*B)
 
         # [[90, 8, 10]]
-        l=15; m=3
-        R, (x, y) = polynomial_ring(Native.GF(2), [:x, :y])
-        I = ideal(R, [x^l-1, y^m-1])
-        S, _ = quo(R, I)
-        A = S(x^9 + y   + y^2)
-        B = S(1   + x^2 + x^7)
-        c = BivariateBicycleViaPoly(l, m, A, B)
+        l, m, a, b = bravyi_90()
+        c = BivariateBicycleViaPoly(l, m, a, b)
         @test code_n(c) == 90 && code_k(c) == 8
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
@@ -61,9 +59,7 @@
         @test all(sum(B, dims=1) .== 3)
         @test A*B == B*A
         @test iszero(A*B+B*A) == iszero(2*A*B)
-        A = S(x^9 + y   + y^2)
-        B = S(1   + x^2 + x^7)
-        c = MultivariateMulticycle([l,m], [A,B])
+        c = MultivariateMulticycle([l,m], [a,b])
         @test code_n(c) == 90 && code_k(c) == 8
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
@@ -429,6 +425,7 @@
         B = S(y^3 + x   + x^2)
         c = BivariateBicycleViaPoly(l, m, A, B)
         @test code_n(c) == 54 && code_k(c) == 8
+        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 6
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
         A = Hx[:,1:n]
@@ -455,13 +452,8 @@
         @test iszero(A*B+B*A) == iszero(2*A*B)
 
         # [[98, 6, 12]]
-        l=7; m=7
-        R, (x, y) = polynomial_ring(Native.GF(2), [:x, :y])
-        I = ideal(R, [x^l-1, y^m-1])
-        S, _ = quo(R, I)
-        A = S(x^3 + y^5 + y^6)
-        B = S(y^2 + x^3 + x^5)
-        c = BivariateBicycleViaPoly(l, m, A, B)
+        l, m, a, b = wang_98()
+        c = BivariateBicycleViaPoly(l, m, a, b)
         @test code_n(c) == 98 && code_k(c) == 6
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
@@ -473,9 +465,7 @@
         @test all(sum(B, dims=1) .== 3)
         @test A*B == B*A
         @test iszero(A*B+B*A) == iszero(2*A*B)
-        A = S(x^3 + y^5 + y^6)
-        B = S(y^2 + x^3 + x^5)
-        c = MultivariateMulticycle([l,m], [A,B])
+        c = MultivariateMulticycle([l,m], [a,b])
         @test code_n(c) == 98 && code_k(c) == 6
         Hx = parity_matrix_x(c)
         n = size(Hx,2)÷2
