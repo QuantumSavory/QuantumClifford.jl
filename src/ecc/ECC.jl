@@ -188,25 +188,16 @@ end
 
 Error-to-logical-observable map (a.k.a. fault matrix) of a code.
 
-For a code with n physical qubits and k logical qubits this function returns
-a 2k × 2n binary matrix O such that
-`O[i,j]` is true if the logical observable of index `i`
-is flipped by the single physical qubit error of index `j`.
-Indexing is such that:
+For a code `s` with `n` physical qubits and `k` logical qubits, `O = faults_matrix(s)`
+is a `2k × 2n` binary matrix. Its rows follow `logicalxview(md)` then `logicalzview(md)`
+for `md = MixedDestabilizer(s)`. The columns `O[:,1:n]` and `O[:,n+1:2n]` give the
+observable flips caused by single-qubit X and Z errors, respectively.
 
-- `O[1:k,:]` is the error-to-logical-X-observable map (logical X observable, i.e. triggered by logical Z errors)
-- `O[k+1:2k,:]` is the error-to-logical-Z-observable map
-- `O[:,1:n]` is the X-physical-error-to-logical-observable map
-- `O[n+1:2n,:]` is the Z-physical-error-to-logical-observable map
-
-E.g. for `k=1`, `n=10`, then
-if `O[2,5]` is true, then the logical Z observable is flipped by a X₅ error;
-and if `O[1,12]` is true, then the logical X observable is flipped by a Z₂ error.
-
-Of note is that there is a lot of freedom in choosing the logical operations!
-A logical operator multiplied by a stabilizer operator is still a logical operator.
-Similarly there is a different fault matrix for each choice of logical operators.
-But once the logical operators are picked, the fault matrix is fixed.
+If [`stab_to_gf2`](@ref) represents an observable as `[x | z]`, its row in `O` is
+`[z | x]` because an X error anticommutes with the Z component and vice versa.
+Thus `mod.(O * stab_to_gf2(e), 2)` gives the flips for any physical Pauli error `e`.
+Multiplying a logical observable by a stabilizer can change its row in `O`,
+so use the same logical representatives when measuring the observables.
 
 Below we show an example that uses the Shor code. While it is not the smallest code,
 it is a convenient choice to showcase the importance of the fault matrix when dealing
@@ -324,7 +315,7 @@ julia> bad_Z₆Z₉ * err_Z₁ * state # the syndrome is trivial, but now we hav
 ```
 
 The success of `cor_Z₂` and the failure of `bad_Z₆Z₉` can be immediately seen through the fault matrix,
-as the wrong "correction" does not result in the same logical flips ad the error:
+as the wrong "correction" does not result in the same logical flips as the error:
 
 ```jldoctest faults_matrix
 julia> O = faults_matrix(Shor9())
@@ -332,17 +323,17 @@ julia> O = faults_matrix(Shor9())
  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  1
  1  0  0  1  0  0  0  0  1  0  0  0  0  0  0  0  0  0
 
-julia> O * stab_to_gf2(err_Z₁)
+julia> mod.(O * stab_to_gf2(err_Z₁), 2)
 2-element Vector{Int64}:
  0
  0
 
-julia> O * stab_to_gf2(cor_Z₂)
+julia> mod.(O * stab_to_gf2(cor_Z₂), 2)
 2-element Vector{Int64}:
  0
  0
 
-julia> O * stab_to_gf2(bad_Z₆Z₉)
+julia> mod.(O * stab_to_gf2(bad_Z₆Z₉), 2)
 2-element Vector{Int64}:
  1
  0
@@ -356,21 +347,21 @@ and then use them with the fault matrix in the syndrome decoding simulation.
 """
 function faults_matrix(c::Stabilizer)
     md = MixedDestabilizer(c)
-    s, n = size(c)
-    r = rank(md)
-    k = n - r
-    k == n-s || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
-    O = falses(2k, 2n)
-    logviews = [logicalxview(md); logicalzview(md)]
-    errors = [one(Stabilizer,n; basis=:X);one(Stabilizer,n)]
-    for i in 1:2k
-        O[i, :] = comm(logviews[i]::PauliOperator, errors) # typeassert for JET
-    end
-    return O
+    rank(md) == length(c) || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
+    return _observable_flip_matrix([logicalxview(md); logicalzview(md)])
 end
 
 function faults_matrix(c::AbstractECC)
     return faults_matrix(parity_checks(c))
+end
+
+function _observable_flip_matrix(observables::Stabilizer)
+    m, n = size(observables)
+    O = falses(m, 2n)
+    for i in 1:m, j in 1:n
+        O[i, n+j], O[i, j] = observables[i, j]
+    end
+    return O
 end
 
 """
