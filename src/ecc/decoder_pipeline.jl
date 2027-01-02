@@ -434,7 +434,10 @@ function decode(d::Union{TableDecoder,ClassicalTableDecoder}, syndrome)
     return get(d.lookup_table, key, nothing)
 end
 
-"""A look-up table decoder for CSS codes.
+"""
+    CSSTableDecoder(c; error_weight=1)
+
+A look-up table decoder for CSS codes.
 
 Importantly, this decoder addresses the x and z errors separately, unlike the [`TableDecoder`](@ref).
 For a given distance, this decoder will do better on CSS codes than the [`TableDecoder`](@ref).
