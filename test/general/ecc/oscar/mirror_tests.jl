@@ -1,4 +1,4 @@
-@testitem "ECC Mirror Code" tags=[:ecc, :ecc_bespoke_checks, :oscar_required] begin
+@testset "ECC Mirror Code" begin
     using Oscar
     using QECCore
     using QuantumClifford: Stabilizer, canonicalize!, phases, stab_looks_good
