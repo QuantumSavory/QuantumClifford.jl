@@ -1,0 +1,31 @@
+You are already in your assigned fresh worktree /home/stefan/.codex/worktrees/qc219-allocations/QuantumClifford.jl, also linked as /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/worktrees/qc219-allocations. Do not create another one or recurse. I am coordinating this task. You own implementation, tests, commits, Entire, and opening the upstream PR per guides. I am handling independent additional benchmarking, verification and review. I already launched root instantiate (log /tmp/qc219-1798847694997/instantiate.log). Please profile, edit and run focused checks yourself, I will handle running the broader general suite separately; do not duplicate the broader run. Keep Tesseract deferred while draft and private review pending; do not access or disclose private threads in public transcripts. Please keep me updated via stdout. Check /tmp/qc219-1798847694997/notes for any coordination advice from me before commits. User task verbatim follows.
+
+# Remove hot-loop allocations for #219
+
+Address [issue #219](https://github.com/QuantumSavory/QuantumClifford.jl/issues/219). Check [PR #744](https://github.com/QuantumSavory/QuantumClifford.jl/pull/744) and #217 before editing. Use the agreed in-place interface when available. If it is pending, profile master now and implement independent improvements. Avoid creating a competing API or duplicating #744’s table decoder changes.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Measure warmed execution in functions. Separate setup and required output storage from per-shot work. Profile sampling, `decode`, `batchdecode`, `evaluate_guesses` and the two `evaluate_decoder` paths in `src/ecc/decoder_pipeline.jl`. Vary batch size to expose allocations that grow with shots. Cover representative table, LDPC and Python backends. Record Julia allocations and timings separately from foreign library costs.
+
+Remove avoidable allocations in the measured hot paths. Reuse buffers, copy mutable backend outputs before releasing #810’s per-decoder lock, and preserve #815’s Julia-lock-before-GIL order and native batch methods. Check the status of draft #668 before touching Tesseract. Leave that PR open. Preserve row-oriented samples, missed syndromes and each evaluator’s return shape, including the order of X and Z error rates. Verify results with fixed input data and direct comparisons to the baseline. Classify remaining costs by package and give a reproducer for dependency-owned allocations.
+
+Use stable warmed regression checks following `test/general/allocations_tests.jl`. Include affected table tests alongside the suites below. Report before and after counts per operation and how they scale. Claim zero allocations only for measured paths. Reference #219 as partial if any checklist items remain.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/allocations_tests general/ecc/ldpc_decoder_concurrency_tests general/ecc/python_decoders
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Profile immediately. Use the #744 interface when agreed. Avoid work that overlaps with #493 or #853. Check the private #668 review before revising Tesseract. Defer those changes if the review is pending. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
+Related thread IDs for read-only progress checks as needed: QC #744 / #217 01a2d3ad-430d-7910-bd74-7f4bc626d156, QC #493 01a2d3ad-467c-7121-af17-9be2e7cce8ff, QC #853 01a2d3ad-41c2-7242-a8d1-cce03ebf36f2, QC #668 01a2d3ad-10ae-72b1-9cf7-742c3373902b. Keep any #668 findings private.
