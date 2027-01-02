@@ -1,0 +1,31 @@
+# Complete the remaining distance coverage for #713
+
+Address the remaining scope of [issue #713](https://github.com/QuantumSavory/QuantumClifford.jl/issues/713). Review [PR #718](https://github.com/QuantumSavory/QuantumClifford.jl/pull/718) and its current status. Reserve its four quotient-ring assertions for that PR. Include them in the coverage inventory with their actual status. #816 improved minimum selection and summary tests. #531 concerns a different problem.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Audit small code examples in `test/general/ecc`, `test/slow/ecc`, the ECC extensions and doctests, and relevant QECCore examples. Identify where published parameters include a distance but tests only check n and k. Cross-check alternate constructors and existing checks to avoid repetition. Check the 54- and 72-qubit polynomial doctests and the 72-qubit trivariate tricycle shared by Tables I and V. Coordinate with #406, #717 and #798. Confirm exact parameters and method support first.
+
+Add the missing feasible checks. Prefer independent reference values and the full CSS distance solver where appropriate. Distinguish exact results, upper bounds and conjectures. Avoid circular tests of a hard-coded accessor against itself. Measure warmed times and account for all logical indices. Choose a fast representative doctest where it teaches something, and place heavier computations in an appropriate runnable suite. Keep Oscar optional. Respect the QECCore dependency boundary. Avoid unrelated changes to solver algorithms.
+
+Run each changed file’s selector alongside the checks below. Exercise any updated QECCore tests separately. Return a compact table of cases, sources, old coverage, additions, timings and explicit reasons for exclusions. State what remains after #718 and avoid claiming complete coverage while gaps remain.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/minimum_distance_tests general/oscar/doctests_tests
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Start with the inventory. Leave the four quotient-ring tests to #718 and the Hecke and Oscar example and its doctests to #406. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
+Related thread IDs for read-only progress checks as needed: QC #718 01a2d3ad-4417-7150-884e-bdee2c90de81, QC #406 01a2d3ad-4568-7022-ae48-47478da0813e.
+
+You are already in your assigned worktree at /home/stefan/.codex/worktrees/qc-713-01a2d3ad/QuantumClifford.jl. You own the implementation, Julia runs and PR workflow. Do not spawn further codex exec sessions. The parent is independently auditing the references, will independently review your changes, and may leave findings at /tmp/qc713.Q1bsm3oM/notes. Check this file while working. Use /tmp/qc713.Q1bsm3oM for logs. Keep JULIA_NUM_PRECOMPILE_TASKS=1, OPENBLAS_NUM_THREADS=1 and --jobs=1 when appropriate.
