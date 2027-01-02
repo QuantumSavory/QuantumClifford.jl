@@ -6,6 +6,13 @@
     syndromes = [rand(Xoshiro(i), Bool, 6) for i in 1:32]
     for decoder_type in (BeliefPropDecoder, BitFlipDecoder)
         decoder = decoder_type(Steane7(); errorrate=0.1, maxiter=10)
+        # Qubit 7 participates in all three checks of each kind. A nonzero
+        # Z syndrome calls for an X correction, and conversely for X checks.
+        x = decode(decoder, Bool[0, 0, 0, 1, 1, 1])
+        z = decode(decoder, Bool[1, 1, 1, 0, 0, 0])
+        @test any(!iszero, x[1:7]) && iszero(x[8:14])
+        @test iszero(z[1:7]) && any(!iszero, z[8:14])
+
         expected = decode.(Ref(decoder), syndromes)
         results = Matrix{Any}(undef, 32, length(syndromes))
         @sync for repetition in axes(results, 1), i in eachindex(syndromes)
