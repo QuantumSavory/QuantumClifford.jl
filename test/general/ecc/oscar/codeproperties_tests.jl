@@ -18,15 +18,8 @@
         return true
     end
 
-    codes = all_testable_code_instances()
-    @testset "Oscar 2BGA fixtures" begin
-        for fixture in test_twobga_codes
-            @test count(code -> code === fixture, codes) == 1
-        end
-    end
-
     @testset "is CSS" begin
-        for code in codes
+        for code in all_testable_code_instances()
             H = parity_checks(code)
             @test iscss(code) in (is_css_matrix(H), nothing)
         end

@@ -283,6 +283,7 @@ const code_instance_args = Dict(
     :CSS => (c -> (parity_matrix_x(c), parity_matrix_z(c))).([Shor9(), Steane7(), Toric(4, 4)]),
     :Concat => [(Perfect5(), Perfect5()), (Perfect5(), Steane7()), (Steane7(), Cleve8()), (Toric(2, 2), Shor9())],
     :CircuitCode => random_circuit_code_args,
+    :LPCode => (c -> (c.A, c.B)).(vcat(LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes, test_hcubic_codes, test_honeycomb_color_codes, test_nonabelian_codes, other_lifted_product_codes)),
     :QuantumReedMuller => [(3,), (4,), (5,)],
     :Triangular488 => [(3,), (5,), (7,), (9,), (11,)],
     :Triangular666 => [(3,), (5,), (7,), (9,), (11,)],
@@ -299,11 +300,9 @@ const code_instance_args = Dict(
     :ExtendedGeneralizedBicycle => [(c_gb₁, 2, p_gb₁), (c_gb₂, 3, p_gb₂), (c_gb₃, 4, p_gb₃)]
 )
 
-const oscar_enabled = get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
-    !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11" &&
-    !isnothing(Base.get_extension(QuantumClifford, :QuantumCliffordOscarExt))
-
-if oscar_enabled
+if get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") != "true" &&
+   !Sys.iswindows() && Sys.ARCH == :x86_64 && VERSION >= v"1.11" &&
+   !isnothing(Base.get_extension(QuantumClifford, :QuantumCliffordOscarExt))
   import Oscar: free_group, cyclic_group, direct_product, small_group_identification, describe, order, gens, quo,
   polynomial_ring, matrix, GF, transpose, laurent_polynomial_ring, ideal
   function load_oscar_codes()
@@ -413,6 +412,10 @@ if oscar_enabled
     a = [one(G), r^4]
     b = [one(G), s*r^3, s*r^6, r^4, s*r^7, s*r^2]
     nonabel4 = twobga_from_fp_group(a, b, GA)
+
+    append!(code_instance_args[:LPCode],
+        ((c.A, c.B) for c in (t1b1, t1b3, tb21, tb22, dprod1, dprod2,
+                              nonabel1, nonabel2, nonabel3, nonabel4)))
 
     # Homological Product Codes
     # [[117, 9, 4]] from [xu2024fastparallelizablelogicalcomputation](@cite)
@@ -611,18 +614,9 @@ if oscar_enabled
         :MultivariateMulticycle =>[([l_mm₁,m_mm₁], [A_mm₁, B_mm₁]), ([l_mm₂,m_mm₂], [A_mm₂, B_mm₂]), ([ℓ_mm₃, m_mm₃, p_mm₃], [A_mm₃, B_mm₃, C_mm₃]), ([ℓ_mm₄, m_mm₄, p_mm₄], [A_mm₄, B_mm₄, C_mm₄])]
     )
     merge!(code_instance_args, oscar_code_instance_args)
-    return (; t1b1, t1b3, tb21, tb22, dprod1, dprod2, nonabel1, nonabel2, nonabel3, nonabel4)
   end
-  test_twobga_codes = load_oscar_codes()
-else
-  test_twobga_codes = (;)
+  load_oscar_codes()
 end
-
-# Register lifted products once both the Hecke and optional Oscar fixtures are available.
-code_instance_args[:LPCode] = [(c.A, c.B) for c in vcat(
-    LP04, LP118, test_gb_codes, test_bb_codes, test_mbb_codes, test_coprimeBB_codes,
-    test_hcubic_codes, test_twobga_codes..., test_honeycomb_color_codes,
-    test_nonabelian_codes, other_lifted_product_codes)]
 
 function concretesubtypes(T::DataType)
     concrete = []
