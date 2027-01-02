@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9VFZRKS7MXBP0610D99HYH",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/qc-744-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "src/ecc/decoder_pipeline.jl",
+    "test/general/ecc/decoder_pipeline_tests.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 43470,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4392175,
+    "output_tokens": 13735,
+    "api_call_count": 42,
+    "subagent_tokens": {
+      "input_tokens": 87420,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1329096,
+      "output_tokens": 4316,
+      "api_call_count": 24
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 5,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 5,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
