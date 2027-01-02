@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBBD5VV2M6EMWXWXG9JJAXKN",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/lyra/fix-2bga-fixtures-1564",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/lin_cyclic_72.jl",
+    "test/general/ecc/oscar/codeproperties_tests.jl",
+    "test/general/ecc/oscar/lpcode_simpler_repr_tests.jl",
+    "test/general/ecc/small_groups_tests.jl",
+    "test/general/ecc/test_ecc_base.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 40622,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 801953,
+    "output_tokens": 5536,
+    "api_call_count": 22
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
