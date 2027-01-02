@@ -1,10 +1,9 @@
 module QuantumCliffordPyTesseractDecoderExt
 
-using PyTesseractDecoder: tesseract, stim, np
+using PyTesseractDecoder: tesseract, stim
 using PythonCall
 using SparseArrays
 using QuantumClifford
-using QECCore
 
 import QuantumClifford.ECC
 import QuantumClifford.ECC: AbstractSyndromeDecoder, decode, batchdecode, parity_checks
@@ -19,8 +18,11 @@ function _dem_from_check_matrices(
 )
     num_detectors, num_errors = size(check_matrix)
     num_observables = size(observables_matrix, 1)
+    num_errors == size(observables_matrix, 2) || throw(ArgumentError("check and observable matrices must have the same number of columns"))
 
     dem = stim.DetectorErrorModel()
+    # decode_to_errors indexes the original DEM, even when compilation removes or merges errors.
+    columns = Int[]
 
     for error_col in 1:num_errors
         p = priors[error_col]
@@ -43,48 +45,10 @@ function _dem_from_check_matrices(
         isempty(targets) && continue
 
         dem.append(stim.DemInstruction(type="error", args=[p], targets=targets))
+        push!(columns, error_col)
     end
 
-    return dem
-end
-
-function _symptom_to_column_map(
-    check_matrix::SparseMatrixCSC{Bool, Int},
-    observables_matrix::SparseMatrixCSC{Bool, Int},
-)
-    num_detectors, num_errors = size(check_matrix)
-    num_observables, num_errors2 = size(observables_matrix)
-    num_errors == num_errors2 || throw(ArgumentError("check and observable matrices must have the same number of columns"))
-
-    symptom_to_column = Dict{Tuple{Tuple{Vararg{Int}}, Tuple{Vararg{Int}}}, Int}()
-    dets = Int[]
-    obs = Int[]
-
-    for error_col in 1:num_errors
-        empty!(dets)
-        empty!(obs)
-
-        for nzidx in nzrange(check_matrix, error_col)
-            check_matrix.nzval[nzidx] || continue
-            det = check_matrix.rowval[nzidx] - 1
-            (0 <= det < num_detectors) || continue
-            push!(dets, det)
-        end
-
-        for nzidx in nzrange(observables_matrix, error_col)
-            observables_matrix.nzval[nzidx] || continue
-            o = observables_matrix.rowval[nzidx] - 1
-            (0 <= o < num_observables) || continue
-            push!(obs, o)
-        end
-
-        sort!(dets)
-        sort!(obs)
-        key = (Tuple(dets), Tuple(obs))
-        get!(symptom_to_column, key, error_col)
-    end
-
-    return symptom_to_column
+    return dem, columns
 end
 
 struct TesseractDecoder <: AbstractSyndromeDecoder
@@ -124,22 +88,11 @@ function TesseractDecoder(c; det_beam::Integer=50, priors=nothing, errorrate=not
 
     check_sparse = sparse(check_dense)
     fm_sparse = sparse(fm)
-    symptom_to_column = _symptom_to_column_map(check_sparse, fm_sparse)
     decoder, error_to_column = _with_python_decoder() do
-        dem = _dem_from_check_matrices(check_sparse, fm_sparse, prior_vec)
+        dem, columns = _dem_from_check_matrices(check_sparse, fm_sparse, prior_vec)
         config = tesseract.TesseractConfig(dem=dem, det_beam=Int(det_beam))
-        compiled = config.compile_decoder()
-        errors = compiled.errors
-        columns = zeros(Int, PythonCall.pyconvert(Int, PythonCall.pybuiltins.len(errors)))
-        for i in eachindex(columns)
-            sym = errors[i - 1].symptom
-            dets = sort(PythonCall.pyconvert(Vector{Int}, sym.detectors))
-            obs = sort(PythonCall.pyconvert(Vector{Int}, sym.observables))
-            columns[i] = get(symptom_to_column, (Tuple(dets), Tuple(obs)), 0)
-        end
-        compiled, columns
+        config.compile_decoder(), columns
     end
-    any(==(0), error_to_column) && throw(ArgumentError("unable to map some compiled decoder error indices back to original error columns"))
 
     k = size(fm, 1) ÷ 2
     return TesseractDecoder(H, fm, n, s, k, decoder, error_to_column, nerrors)
@@ -152,7 +105,7 @@ function _decode!(guess, d::TesseractDecoder, syndrome_sample)
         PythonCall.pyconvert(Vector{Int}, d.decoder.decode_to_errors(PythonCall.Py(syndrome_sample).to_numpy()))
     end
     for idx0 in idxs
-        (0 <= idx0 < length(d.error_to_column)) || continue
+        0 <= idx0 < length(d.error_to_column) || error("Tesseract returned an invalid error index $idx0")
         guess[d.error_to_column[idx0 + 1]] = true
     end
     return guess

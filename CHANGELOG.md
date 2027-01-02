@@ -19,6 +19,7 @@
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
 - Add `ECC.decode!` and `ECC.batchdecode!` for reusable correction buffers. Table decoders support concurrent calls and optional threaded batches.
+- **(fix)** Map Tesseract corrections to the right qubits when the decoder removes zero-probability errors or merges equivalent errors.
 
 ## v0.11.9 - 2026-12-29
 
