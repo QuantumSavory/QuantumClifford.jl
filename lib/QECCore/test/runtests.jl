@@ -14,11 +14,6 @@ if Base.find_package("QuantumClifford") == joinpath(REPO_ROOT, "src", "QuantumCl
     TEST_PROJECTS["oscar"] = joinpath(REPO_ROOT, "test", "projects", "oscar")
 end
 
-const OSCAR_PREFIXES = ("general/oscar/", "general/codes/oscar/")
-const OSCAR_ONLY_TESTS = (
-    "general/codes/oscar/generalized_circulant_bivariate_bicycle_tests",
-)
-
 const DOWNGRADE_TEST = get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") == "true"
 const OSCAR_SUPPORTED =
     !DOWNGRADE_TEST &&
@@ -44,17 +39,20 @@ else
     end
 
     if !OSCAR_SUPPORTED
-        foreach(name -> delete!(testsuite, name), OSCAR_ONLY_TESTS)
+        filter!(testsuite) do (name, _)
+            !occursin("/oscar/", name)
+        end
     end
     if !isempty(VERSION.prerelease) || DOWNGRADE_TEST
         delete!(testsuite, "general/aqua_tests")
     end
     if DOWNGRADE_TEST
-        delete!(testsuite, "general/oscar/doctests_tests")
+        delete!(testsuite, "general/generic/doctests_tests")
     end
 
     function test_project(name)
-        if OSCAR_SUPPORTED && any(prefix -> startswith(name, prefix), OSCAR_PREFIXES)
+        if OSCAR_SUPPORTED &&
+           (occursin("/oscar/", name) || occursin("/generic/", name))
             return TEST_PROJECTS["oscar"]
         elseif startswith(name, "jet")
             return TEST_PROJECTS["jet"]
