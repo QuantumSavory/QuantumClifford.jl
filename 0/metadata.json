@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9VCY2H1JTBPMN3GPGH93E6",
+  "session_id": "01a2d3ae-5180-7122-891a-e724c31f6d75",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T00:04:40.960022035Z",
+  "branch": "Krastanov/codex/hecke-oscar-406-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/src/references.bib",
+    "docs/src/references.md",
+    "ext/QuantumCliffordHeckeExt/lifted_product.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "ab24ac86bcca",
+  "checkpoint_transcript_start": 458,
+  "transcript_lines_at_start": 458,
+  "compact_transcript_start": 73,
+  "session_token_usage": {
+    "input_tokens": 132105,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5168287,
+    "output_tokens": 15929,
+    "api_call_count": 59
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
