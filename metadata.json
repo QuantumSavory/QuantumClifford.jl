@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MBABQVR9FCHRE1ME0MMG1E3N",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex-tess-01a2d4b3/fix-dem-indexing",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 14476,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1276135,
+    "output_tokens": 5102,
+    "api_call_count": 14,
+    "subagent_tokens": {
+      "input_tokens": 1349,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 54551,
+      "output_tokens": 131,
+      "api_call_count": 1
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 6,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
