@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9XY21YYQDTD71K3EGB2CW1",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/distance-713-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 35678,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4206286,
+    "output_tokens": 10587,
+    "api_call_count": 46,
+    "subagent_tokens": {
+      "input_tokens": 8761,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 433649,
+      "output_tokens": 1260,
+      "api_call_count": 7
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 14,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 14,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
