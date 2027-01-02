@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9VN95KZP0H3ET4PG8YH464",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/distance-713-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "lib/QECCore/test/codes/generalized_circulant_bivariate_bicycle.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 10687,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2777097,
+    "output_tokens": 3361,
+    "api_call_count": 13,
+    "subagent_tokens": {
+      "input_tokens": 35428,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 1362245,
+      "output_tokens": 1071,
+      "api_call_count": 6
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 10,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 10,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
