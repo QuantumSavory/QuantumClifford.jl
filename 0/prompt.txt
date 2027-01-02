@@ -1,0 +1,45 @@
+<environment_context>
+  <cwd>/home/stefan/.codex/worktrees/qc-744-01a2d3ad/QuantumClifford.jl</cwd>
+  <shell>bash</shell>
+  <current_date>2027-01-01</current_date>
+  <timezone>America/New_York</timezone>
+  <filesystem><workspace_roots><root>/home/stefan/.codex/worktrees/qc-744-01a2d3ad/QuantumClifford.jl</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+---
+
+# Finish PR #744 for issue #217
+
+Review and finish [PR #744](https://github.com/QuantumSavory/QuantumClifford.jl/pull/744) for [issue #217](https://github.com/QuantumSavory/QuantumClifford.jl/issues/217). Check its predecessor #696, [the maintainer’s feedback on #807](https://github.com/QuantumSavory/QuantumClifford.jl/pull/807#issuecomment-5386983562), the inference work in #790 and the merged #810, #815 and #863. Own the public in-place API and table decoder work. Leave broader evaluator optimization to #219.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Preserve the contributor’s work and attribution. Integrate the current PR with master locally and check its diff against the original. Update the existing PR when authorized and writable, rechecking its head before pushing. Avoid rewriting a contributor’s history. If the branch is unavailable, follow the workspace guide for a linked successor.
+
+Move the useful regressions from the old `test/test_decoder_pipeline.jl` into a discovered `test/general/ecc/decoder_pipeline_tests.jl` with ordinary testsets. Run the migrated tests against the original PR logic before changing it. Review the actual changes even if GitHub says mergeable.
+
+- Keep `decode` and `batchdecode` compatible. Specify `decode!` and `batchdecode!` return values, buffer reuse, lengths, missing lookups and any alias restrictions. Justify each extra alias. Share logic across table variants and avoid CSS `vcat`.
+- Verify output widths of n for classical corrections and 2n for quantum corrections. Test empty batches, all-zero syndromes, invalid dimensions including one-element inputs, prefilled buffers and a partial miss. For `CSSTableDecoder(Shor9())`, try `Bool[1,0,1,0,1,0,0,0]`. A scalar miss returns `nothing`. Its batch row must be entirely zero even when the first half succeeded.
+- Compare independent serial results with repeated, mixed concurrent calls. Guard against shared lookup keys, task migration, and packed writes through views into BitMatrices. Avoid per-sample scratch allocation. Verify specialized Python batch dispatch still works.
+- Demonstrate warmed allocation counts and test the affected inference checks. Clearly distinguish a generic allocating fallback from a nonallocating implementation.
+
+Run the affected backend suites in addition to the focused checks below. State exactly which parts of #217 remain, if any.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/decoder_pipeline_tests general/ecc/concat_iscss_tests
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Your thread owns the in-place decoder interface. The #493 and #219 threads will start with independent analysis and defer overlapping edits. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
+
+You are already in your assigned worktree. You own the implementation and workflow through publication. Do not start another codex exec. The parent session is handling additional independent review. Limit precompilation to one task.
