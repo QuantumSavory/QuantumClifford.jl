@@ -1,0 +1,11 @@
+You are already in your assigned clean #493 worktree on the published branch for QuantumSavory/QuantumClifford.jl PR #864, head 8aa7ec3bbd06bf04d13171f3c24891c0443ad500. Use this worktree directly. Read /home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md and /home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md and the workspace Entire guide first. Parent handles all Julia checks and independent review. Do not launch codex, subagents or Julia. You handle this single docstring edit, Entire session and checkpoint verification, commit and push to the same PR branch. No other changes, no merge or closure.
+
+The reference is the original faults_matrix docstring in origin/master:src/ecc/ECC.jl (dca75e36). Please restore that original docstring incl indexing bullets, example, explanation of logical freedom and Shor doctests. Keep its text and doctests verbatim except for O[:,n+1:2n] instead of O[n+1:2n,:] and one short new paragraph adjacent to the index description explaining the half-swap. Suggested wording:
+
+If [`stab_to_gf2`](@ref) represents a logical observable as `[x | z]`, its row in `O` is
+`[z | x]` because X errors anticommute with the Z component and vice versa.
+Thus `mod.(O * stab_to_gf2(e), 2)` gives the observable flips for a Pauli error `e`.
+
+Keep all PR implementation and test code unchanged. Check status before editing. After editing, touch /tmp/qc493-doc.2fSM4MWb/ready and wait for /tmp/qc493-doc.2fSM4MWb/review (check every 5s) before committing. Read that feedback, then create a focused documentation follow-up commit and push normally to update PR #864 once approved. Verify Entire verbatim prompt locally and on GitHub per guide. Use only standard hooks and avoid exposing secrets. No change to PR body required. Here is the user's verbatim task.
+
+Please make the more conservative edit. Preserve the original docstring as much as possible, fix the indexing typo, and add a short explanation of the half-swap. Update the PR.
