@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9V9N94B8X58FFEKX716CX0",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/bp-integer-checks-853-01a2d3ad",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "CHANGELOG.md",
+    "ext/QuantumCliffordPyQDecodersExt/QuantumCliffordPyQDecodersExt.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 9267,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1170029,
+    "output_tokens": 2220,
+    "api_call_count": 15
+  },
+  "redaction": {
+    "replacements": 1,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 1,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
