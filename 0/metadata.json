@@ -3,10 +3,9 @@
   "checkpoint_id": "01MB9VJMS98MDPYWY5KSJS7JH4",
   "session_id": "01a2d3ae-2369-72e2-a3ee-3eae80206134",
   "strategy": "manual-commit",
-  "created_at": "2027-01-02T00:07:47.994502731Z",
+  "created_at": "2027-01-02T00:10:35.514851446Z",
   "branch": "Krastanov/codex/qc219-allocations",
   "checkpoints_count": 1,
-  "save_step_count": 1,
   "files_touched": [
     "ext/QuantumCliffordPyQDecodersExt/QuantumCliffordPyQDecodersExt.jl",
     "test/general/ecc/python_decoders/decoder_tests.jl"
@@ -14,20 +13,22 @@
   "agent": "Codex",
   "model": "gpt-6.3-astra",
   "turn_id": "e7fb19028132",
-  "compact_transcript_start": 0,
+  "checkpoint_transcript_start": 680,
+  "transcript_lines_at_start": 680,
+  "compact_transcript_start": 110,
   "token_usage": {
-    "input_tokens": 7520,
+    "input_tokens": 18094,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 872038,
-    "output_tokens": 1717,
-    "api_call_count": 6
+    "cache_read_tokens": 2207982,
+    "output_tokens": 5887,
+    "api_call_count": 14
   },
   "session_token_usage": {
-    "input_tokens": 151655,
+    "input_tokens": 169749,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 8606915,
-    "output_tokens": 25371,
-    "api_call_count": 86
+    "cache_read_tokens": 10814897,
+    "output_tokens": 31258,
+    "api_call_count": 100
   },
   "redaction": {
     "replacements": 4,

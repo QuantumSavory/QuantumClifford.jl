@@ -14,15 +14,15 @@
       "transcript": "/0/full.jsonl",
       "compact_transcript": "/0/transcript.jsonl",
       "content_hash": "/0/content_hash.txt",
-      "prompt": "/0/prompt.txt"
+      "prompt": ""
     }
   ],
   "token_usage": {
-    "input_tokens": 7520,
+    "input_tokens": 18094,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 872038,
-    "output_tokens": 1717,
-    "api_call_count": 6
+    "cache_read_tokens": 2207982,
+    "output_tokens": 5887,
+    "api_call_count": 14
   },
   "redaction": {
     "replacements": 4,
