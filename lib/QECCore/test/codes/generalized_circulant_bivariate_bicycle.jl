@@ -8,6 +8,7 @@
         using QuantumClifford: stab_to_gf2
         using QuantumClifford.ECC
         using Oscar
+        import JuMP, HiGHS
 
         @testset "Generalized CirculantBivariateBicycle codes from [bravyi2024high](@cite)" begin
             test_cases = [
@@ -188,7 +189,7 @@
             end
         end
 
-        @testset "Verify number of logical qubits `k` from Table 1: wang2024coprime" begin
+        @testset "Bivariate bicycle codes from Tables 1 and 3 of wang2024coprime" begin
             # Test cases from [wang2024coprime](@cite)
             test_cases = [
             (
@@ -252,7 +253,8 @@
                 A = [(:x, 0), (:x, 1), (:y, 1)],
                 B = [(:y, 0), (:x, 2), (:y, 2)],
                 expected_n = 18,
-                expected_k = 4
+                expected_k = 4,
+                expected_d = 4
             ),
             (
                 name = "BB [[36, 4, 6]]",
@@ -261,7 +263,8 @@
                 A = [(:x, 1), (:y, 2), (:y, 3)],
                 B = [(:y, 0), (:y, 1), (:x, 2)],
                 expected_n = 36,
-                expected_k = 4
+                expected_k = 4,
+                expected_d = 6
             ),
             (
                 name = "BB [[54, 4, 8]]",
@@ -270,7 +273,8 @@
                 A = [(:x, 1), (:y, 1), (:y, 3)],
                 B = [(:y, 0), (:y, 2), (:x, 2)],
                 expected_n = 54,
-                expected_k = 4
+                expected_k = 4,
+                expected_d = 8
             ),
             (
                 name = "BB [[196, 18, 8]]",
@@ -285,6 +289,9 @@
         ]
             @testset "$(case.name): l=$(case.l), m=$(case.m)" for case in test_cases
                 c = BivariateBicycleViaCirculantMat(case.l, case.m, case.A, case.B)
+                if hasproperty(case, :expected_d)
+                    @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == case.expected_d
+                end
                 stab = parity_checks(c)
                 n, k = code_n(c), code_k(c)
                 nₛ, kₛ = code_n(stab), code_k(stab)
