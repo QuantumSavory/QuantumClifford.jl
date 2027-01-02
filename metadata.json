@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9VH4YSEHA0HG7K48NQQG9D",
+  "strategy": "manual-commit",
+  "branch": "Krastanov/codex/qc219-allocations",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/ldpc_decoder_concurrency_tests.jl"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 40221,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5057627,
+    "output_tokens": 11450,
+    "api_call_count": 40
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

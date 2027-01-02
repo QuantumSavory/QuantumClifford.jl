@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB9VH4YSEHA0HG7K48NQQG9D",
+  "session_id": "01a2d3ae-2369-72e2-a3ee-3eae80206134",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T00:06:59.567273797Z",
+  "branch": "Krastanov/codex/qc219-allocations",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "test/general/ecc/ldpc_decoder_concurrency_tests.jl"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "e7fb19028132",
+  "checkpoint_transcript_start": 317,
+  "transcript_lines_at_start": 317,
+  "compact_transcript_start": 52,
+  "token_usage": {
+    "input_tokens": 40221,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5057627,
+    "output_tokens": 11450,
+    "api_call_count": 40
+  },
+  "session_token_usage": {
+    "input_tokens": 144135,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7734877,
+    "output_tokens": 23654,
+    "api_call_count": 80
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
