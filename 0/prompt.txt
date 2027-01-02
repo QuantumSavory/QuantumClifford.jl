@@ -1,0 +1,33 @@
+You are the fresh Codex session already in your assigned worktree. Work here directly. The parent handles benchmarks, parallel downstream audit, running ALL Julia checks including instantiation, independent review and the final report. You own repo edits, Entire verification, commits, push and creation of a minimal upstream PR per the guides. Do NOT launch further codex or subagents. Read the guides and test README and do your own code audit first. Parent has fetched, reviewed live status and checked screenshot at /tmp/qc493-01a2d3ad467c/issue.png. No shared decoder files (especially decoder_pipeline, decoder_correction_gate, shared tests) can be edited due to #744/#219. Prefer a standalone test/general/ecc/faults_matrix_tests.jl, use explicit independent direct commutation and test an actual decoder through evaluation, and a concise single docstring convention explanation, fixing column typo and modulo in examples. Consider a private named conversion ONLY if clearly simpler and justified by benchmarks. No public behavior changes. I will send you benchmark results and review feedback via /tmp/qc493-01a2d3ad467c/parent.txt. Write /tmp/qc493-01a2d3ad467c/ready when test is ready so I can run it immediately. Please wait for my go-ahead in parent.txt before committing, check every ~15 seconds. Keep me informed via /tmp/qc493-01a2d3ad467c/progress if needed. Do not include any secrets. Here is the verbatim task.
+
+# Resolve the convention question in #493
+
+Investigate and address [issue #493](https://github.com/QuantumSavory/QuantumClifford.jl/issues/493). Start with the screenshot and the maintainer’s performance question. Reproduce `s = S"XXI"`. Distinguish the X/Z columns in Pauli coordinates, the dual coefficients that predict observable flips, logical row order, and memory layout. #863 fixed syndrome row order separately.
+
+Work in `QuantumSavory/QuantumClifford.jl`. Read the workspace and organization guides first.
+
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/AGENTS.md`
+- `/home/stefan/Documents/ScratchSpace/julia_open_source_work/quantumsavoryorg/AGENTS.md`
+
+Use `gh` to check live status, discussions, linked work and current heads. The shared checkout is `quantumsavoryorg/QuantumClifford.jl` under the workspace. Fetch `origin/master`. If the work has already landed, verify it and report any gaps without duplicating it. Use a fresh worktree and a fresh Codex session there per the guides, passing this prompt verbatim. If already in the assigned worktree, use it directly. Check status before editing. Never edit the primary checkout or another agent’s worktree.
+
+Use `md = MixedDestabilizer(s)` and stack its logical X and Z views in that order. For a physical Pauli error `e`, compare `mod.(faults_matrix(s) * stab_to_gf2(e), 2)` with direct commutation against those same logical operators. Include X, Z, Y and multi-qubit errors, a non-CSS code such as `Perfect5()`, and redundant checks. Test an end-to-end decoder case without hard-coding the logical basis.
+
+Audit `src/QuantumClifford.jl`, `src/ecc/ECC.jl`, `decoder_pipeline.jl`, `decoder_correction_gate.jl`, Tesseract’s check/observable matrices and priors, exported docs and downstream users. Explain the half-swap in the commutation evaluator and check the docstring’s column indexing. Compare a named conversion at the interface with changing the public convention. Benchmark equivalent layouts for construction and batch evaluation separately, including conversion cost and allocations.
+
+Implement the smallest justified backwards-compatible fix, including regression tests and a single clear explanation of the convention. If a public break is warranted, provide its migration plan and alternatives for my decision before changing exported behavior. Keep any remaining decision explicit in the PR. Coordinate shared decoder files with #744 and #219.
+
+Run the new focused test and relevant `general/ecc/python_decoders` coverage alongside the checks below. Report observed invariants, consumers, measurements and a concrete recommendation.
+
+Use `test/README.md` and instantiate the root workspace. Confirm that ParallelTestRunner discovers and actually runs each relevant test after #817. Run the applicable broader suite after focused checks. QECCore retains its own TestItemRunner.
+
+```sh
+export JULIA_NUM_THREADS=2
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=test test/runtests.jl general/ecc/concat_iscss_tests general/ecc/oscar/decoder_all_setups_tests
+```
+
+Use small commits, independent review and the workspace’s Entire and PR workflow. Report the PR link, what changed, test results, compatibility risks and anything still open. Leave merging and closure to the maintainer.
+
+This is one of eight separate QuantumClifford threads. Work only on this assignment. Start with the independent audit and layout benchmarks. Coordinate any decoder pipeline changes with the #744 and #219 work. Defer conflicting edits. Do not merge or close any PR or issue. For the fresh worktree session required by the guides, use the requested Astra 6.3 Ultra with full access (`codex exec -C "$worktree" --model gpt-6.3-astra -c 'model_reasoning_effort="ultra"' --sandbox danger-full-access -c 'approval_policy="never"'`). Pass the task verbatim and tell the session it is already in its assigned worktree. Limit precompilation concurrency since other Julia jobs are running.
+The #744 thread ID is 01a2d3ad-430d-7910-bd74-7f4bc626d156. Check its progress read-only as needed.
