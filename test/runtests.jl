@@ -30,6 +30,7 @@ const OSCAR_ONLY_TESTS = (
     "general/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",
     "general/ecc/oscar/d_dimensional_codes_tests",
     "general/ecc/oscar/dihedral2bga_tests",
+    "general/ecc/oscar/dihedral_semidirect_products_tests",
     "general/ecc/oscar/generalized_toric_codes_tests",
     "general/ecc/oscar/trivariate_tricycle_tests",
     "slow/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",

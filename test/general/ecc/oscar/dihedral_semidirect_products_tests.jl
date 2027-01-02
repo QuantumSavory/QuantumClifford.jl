@@ -1,4 +1,4 @@
-@testitem "ECC 2BGA Table III via semidirect products" tags=[:ecc, :ecc_bespoke_checks, :oscar_required] begin
+@testset "ECC 2BGA Table III via semidirect products" begin
     using Hecke: GF, group_algebra
     using HiGHS
     using JuMP
