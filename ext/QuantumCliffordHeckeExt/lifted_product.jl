@@ -393,6 +393,105 @@ julia> import HiGHS
 julia> code_n(c), code_k(c), distance(c, DistanceMIPAlgorithm(solver=HiGHS))
 (108, 12, 6)
 ```
+
+### Small Groups
+
+Two-block group algebra codes are defined by specifying polynomials made out of group
+generators (hence the "group algebra" in the name). It is not sufficient to just
+pick a group. Rather, you need specific choices for the generators, usually done by
+specifying a ["group presentation"](https://en.wikipedia.org/wiki/Presentation_of_a_group).
+
+A "group presentation" is a set of generators together with a list of relations obeyed
+by these generators. The `Oscar` package has the tooling necessary to define such
+presentations succinctly and directly via finitely presented groups, but it is a rather
+heavy package. The much lighter package `Hecke` provides for an easy way to get sets of
+generators for many "small groups", but we need to verify which set of generators obeys
+the relations we want (as there can be many different sets of generators for the same
+group) — nonetheless, if we manually confirm the relations, we can use `Hecke` directly.
+
+Below we show how you can use the lighter package `Hecke` to pick one of the pre-defined
+"small groups" in it. However, as we mentioned, it is important to verify that the set of
+generators you get is actually the one obeying the relations specific to the presentation
+we want. The code in this example is from the fourth block of Table I of [lin2024quantum](@cite).
+
+#### Example
+
+Here is an example of a `[[72, 8, 9]]` non-abelian 2BGA code with presentation `⟨s, r | s⁴ = r⁹ = 1, s⁻¹rs = r⁻¹⟩`.
+The small-group ID `(36, 1)` identifies the group up to isomorphism, but does not
+tell us which elements to use for `s` and `r`. Substituting different generators
+can change the code.
+
+```jldoctest smallgroup
+julia> using QuantumClifford.ECC; import Hecke
+
+julia> G = Hecke.small_group(36, 1; DB=Hecke.DefaultSmallGroupDB());
+
+julia> s, r = Hecke.gens(G);
+
+julia> Hecke.order(G), Hecke.order(s), Hecke.order(r), s^-1*r*s == r^-1
+(36, 4, 9, true)
+
+julia> A = Hecke.group_algebra(Hecke.GF(2), G);
+
+julia> x, y = A(s), A(r);
+
+julia> a = 1 + x + y + x*y^6;
+
+julia> b = 1 + x^2*y + x^2*y^6 + y^2;
+
+julia> c = two_block_group_algebra_code(a, b);
+
+julia> code_n(c), code_k(c)
+(72, 8)
+```
+
+!!! danger
+    When both `Oscar` and `Hecke` are imported, `Oscar`'s `small_group` implementation
+    takes precedence for two integer arguments without the `DB` keyword. This matters
+    even when using `Hecke.small_group`, as `Oscar` adds a more specific method to the
+    same function. For `(36, 1)`, `Oscar`'s implementation yields a `PcGroup` with a
+    potentially different set of generators that may not satisfy the group presentation.
+    To get a `MultTableGroup`, we recommend either working without `Oscar` or explicitly
+    invoking `Hecke`'s implementation through `DB=Hecke.DefaultSmallGroupDB()`.
+
+To compare the two constructions, label the basis of each group algebra by
+the same 36 words `s^i*r^j`. Reorder the check rows and both blocks of qubit
+columns in this order for both X and Z.
+
+```jldoctest smallgroup
+julia> function ordered_checks(c, A, s, r)
+           basis = Hecke.basis(A)
+           p = [findfirst(==(A(s^i*r^j)), basis) for i in 0:3 for j in 0:8]
+           @assert isperm(p)
+           cols = [p; p .+ 36]
+           return parity_matrix_x(c)[p, cols], parity_matrix_z(c)[p, cols]
+       end;
+
+julia> X, Z = ordered_checks(c, A, s, r);
+
+julia> iszero(mod.(X * Z', 2))
+true
+```
+
+With Oscar we can impose the relations directly. The Oscar method of
+[`twobga_from_fp_group`](@ref QuantumClifford.ECC.twobga_from_fp_group(::QuantumCliffordOscarExt.VectorFPGroupElem,::QuantumCliffordOscarExt.VectorFPGroupElem,::QuantumCliffordOscarExt.FqFieldFPGroupAlgebra))
+takes each polynomial as a list of group elements with coefficient one.
+The resulting X and Z checks agree entry by entry in the common basis.
+
+```jldoctest smallgroup
+julia> if Base.find_package("Oscar") !== nothing
+           import Oscar
+           F = Oscar.free_group(["s", "r"])
+           s, r = Oscar.gens(F)
+           H, = Oscar.quo(F, [s^4, r^9, s^-1*r*s*r])
+           s, r = Oscar.gens(H)
+           B = Hecke.group_algebra(Hecke.GF(2), H)
+           a = [one(H), s, r, s*r^6]
+           b = [one(H), s^2*r, s^2*r^6, r^2]
+           d = twobga_from_fp_group(a, b, B)
+           @assert ordered_checks(d, B, s, r) == (X, Z)
+       end
+```
 """
 function two_block_group_algebra_code(a::GroupAlgebraElem, b::GroupAlgebraElem)
     LPCode([a;;], [b;;])
