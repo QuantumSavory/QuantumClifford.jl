@@ -8,6 +8,22 @@
 
     include("../test_ecc_base.jl")
 
+    @testset "Specialized batch decoding" begin
+        using QuantumClifford.ECC: batchdecode, batchdecode!, decode, decode!
+
+        code = Surface(3, 3)
+        samples = zeros(Bool, 2, code_s(code))
+        samples[2, :] = comm(single_y(code_n(code), 1), parity_checks(code))
+        for decoder in (PyMatchingDecoder(code), TesseractDecoder(code))
+            @test which(batchdecode, (typeof(decoder), typeof(samples))).module === parentmodule(typeof(decoder))
+            expected = batchdecode(decoder, samples)
+            results = trues(2, 2code_n(code))
+            @test batchdecode!(results, decoder, samples) === results
+            @test results == expected
+            @test decode!(trues(2code_n(code)), decoder, samples[2, :]) == decode(decoder, samples[2, :])
+        end
+    end
+
     @testset "belief prop decoders, good for sparse codes" begin
         codes = vcat(LP04, LP118, test_gb_codes, other_lifted_product_codes)
 

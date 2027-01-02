@@ -18,6 +18,7 @@
 - **(fix)** Preserve the dimensions of integer parity-check matrices in `PyBeliefPropDecoder` and `PyBeliefPropOSDecoder`.
 - Raise the minimum GPU dependency versions to KernelAbstractions 0.10.9 and CUDA.jl 6.5.
 - [QECCore](lib/QECCore/CHANGELOG.md) now requires Julia 1.10 or later.
+- Add `ECC.decode!` and `ECC.batchdecode!` for reusable correction buffers. Table decoders support concurrent calls and optional threaded batches.
 
 ## v0.11.9 - 2026-12-29
 
