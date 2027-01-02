@@ -197,7 +197,11 @@ Indexing is such that:
 - `O[1:k,:]` is the error-to-logical-X-observable map (logical X observable, i.e. triggered by logical Z errors)
 - `O[k+1:2k,:]` is the error-to-logical-Z-observable map
 - `O[:,1:n]` is the X-physical-error-to-logical-observable map
-- `O[n+1:2n,:]` is the Z-physical-error-to-logical-observable map
+- `O[:,n+1:2n]` is the Z-physical-error-to-logical-observable map
+
+If [`stab_to_gf2`](@ref) represents a logical observable as `[x | z]`, its row in `O` is
+`[z | x]` because X errors anticommute with the Z component and vice versa.
+Thus `mod.(O * stab_to_gf2(e), 2)` gives the observable flips for a Pauli error `e`.
 
 E.g. for `k=1`, `n=10`, then
 if `O[2,5]` is true, then the logical Z observable is flipped by a X₅ error;
@@ -356,21 +360,21 @@ and then use them with the fault matrix in the syndrome decoding simulation.
 """
 function faults_matrix(c::Stabilizer)
     md = MixedDestabilizer(c)
-    s, n = size(c)
-    r = rank(md)
-    k = n - r
-    k == n-s || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
-    O = falses(2k, 2n)
-    logviews = [logicalxview(md); logicalzview(md)]
-    errors = [one(Stabilizer,n; basis=:X);one(Stabilizer,n)]
-    for i in 1:2k
-        O[i, :] = comm(logviews[i]::PauliOperator, errors) # typeassert for JET
-    end
-    return O
+    rank(md) == length(c) || @warn "`faults_matrix` was called on an ECC that has redundant rows (is rank-deficient). `faults_matrix` corrected for that, however this is a frequent source of mistakes and inefficiencies. We advise you remove redundant rows from your ECC." maxlog=1
+    return _observable_flip_matrix([logicalxview(md); logicalzview(md)])
 end
 
 function faults_matrix(c::AbstractECC)
     return faults_matrix(parity_checks(c))
+end
+
+function _observable_flip_matrix(observables::Stabilizer)
+    m, n = size(observables)
+    O = falses(m, 2n)
+    for i in 1:m, j in 1:n
+        O[i, n+j], O[i, j] = observables[i, j]
+    end
+    return O
 end
 
 """
