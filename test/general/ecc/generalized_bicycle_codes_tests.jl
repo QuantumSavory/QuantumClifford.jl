@@ -1,3 +1,5 @@
+include("slow_distance_cases.jl")
+
 @testset "ECC GB" begin
     using Hecke
     using HiGHS
@@ -209,10 +211,7 @@
         # Selected distances from Table V, which has one code per length.
         # The 30- and 62-qubit codes are already checked above up to a cyclic
         # shift of the first block and an exchange of the blocks, respectively.
-        distances = Dict(
-            18 => 4, 24 => 4, 36 => 6, 42 => 4, 48 => 8, 54 => 8, 56 => 8,
-            60 => 6, 66 => 10, 70 => 8, 72 => 10, 78 => 10, 84 => 6, 90 => 8,
-        )
+        distances = Dict(18 => 4, 24 => 4, 36 => 6, 42 => 4, 48 => 8, 54 => 8, 56 => 8, 60 => 6)
         table_v = [
             (12 , 4 , 1 + y    + y^2 , 1 + y + y^2 , 6),
             (14 , 6 , 1 + y    + y^3 , 1 + y + y^3 , 7),
@@ -227,12 +226,7 @@
             (56 , 6 , 1 + y^3  + y^9 , 1 + y + y^5 , 28),
             (60 , 8 , 1 + y^7  + y^9 , 1 + y + y^4 , 30),
             (62 , 10, 1 + y^3  + y^8 , 1 + y + y^12, 31),
-            (66 , 4 , 1 + y^2  + y^7 , 1 + y + y^11, 33),
-            (70 , 6 , 1 + y^3  + y^9 , 1 + y + y^5 , 35),
-            (72 , 4 , 1 + y^2  + y^7 , 1 + y + y^11, 36),
-            (78 , 4 , 1 + y^5  + y^7 , 1 + y + y^8 , 39),
-            (84 , 10, 1 + y^11 + y^13, 1 + y + y^5 , 42),
-            (90 , 8 , 1 + y^2  + y^9 , 1 + y + y^12, 45),
+            slow_bicycle_cases(y)...,
             (96 , 4 , 1 + y^5  + y^7 , 1 + y + y^11, 48),
             (98 , 6 , 1 + y^4  + y^12, 1 + y + y^10, 49),
             (102, 4 , 1 + y^4  + y^8 , 1 + y + y^11, 51),

@@ -1,3 +1,5 @@
+include("../slow_distance_cases.jl")
+
 @testset "ECC Trivariate Tricycle Code" begin
     using Oscar
     using QECCore
@@ -12,7 +14,7 @@
         R, (x, y, z) = polynomial_ring(F2, [:x, :y, :z])
         # Tables III–VI of https://arxiv.org/abs/2508.08191v1. The three
         # Table I codes (72, 180 and 432 qubits) also appear in Table V.
-        # A missing distance skips the MIP for that row.
+        # A missing distance skips the MIP here. The slow suite checks the 72-qubit code.
         table_iii = [
             # n , k , d, l, m, p, A         , B        ,   C
             (36 , 3 , 3, 3, 2, 2, 1 + x*y*z , 1 + x^2*z, 1 + x^2*y    ),
@@ -34,7 +36,7 @@
         table_v = [
             # n  , k , d      ,  l, m, p, A                          , B                          ,   C
             (36  , 6 , 4      ,  3, 2, 2, 1 + x         + x^2*z      , 1 + x*y       + x^2*y      , 1 + x*y*z       + x^2        ),
-            (72  , 6 , 6      ,  4, 3, 2, 1 + y         + x*y^2      , 1 + y*z       + x^2*y^2    , 1 + x*y^2*z     + x^2*y      ),
+            tricycle_72(x, y, z),
             # This 81-qubit example uses 1 + z + z*x, unlike the printed 1 + z + x.
             (81  , 6 , nothing,  3, 3, 3, 1 + x         + x*y        , 1 + y         + y*z        , 1 + z           + z*x        ),
             (126 , 6 , nothing,  7, 3, 2, 1 + y^2       + x^4*y      , 1 + x*y       + x^4*y^2*z  , 1 + x^2*y*z     + x^2*y^2    ),
