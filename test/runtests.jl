@@ -21,7 +21,7 @@ const BACKEND_PREFIXES = (
     "KernelAbstractions/OpenCL/",
 )
 const PYTHON_PREFIX = "general/ecc/python_decoders/"
-const OSCAR_PREFIXES = ("general/oscar/", "general/ecc/oscar/")
+const OSCAR_PREFIXES = ("general/oscar/", "general/ecc/oscar/", "slow/ecc/oscar/")
 const OSCAR_ONLY_TESTS = (
     "general/oscar/closure_boxes_tests",
     "general/ecc/oscar/2bga_abelian_presentation_tests",
@@ -30,6 +30,7 @@ const OSCAR_ONLY_TESTS = (
     "general/ecc/oscar/dihedral2bga_tests",
     "general/ecc/oscar/generalized_toric_codes_tests",
     "general/ecc/oscar/trivariate_tricycle_tests",
+    "slow/ecc/oscar/bivaraite_bicycle_via_quotient_ring_tests",
 )
 
 const DOWNGRADE_TEST = get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") == "true"

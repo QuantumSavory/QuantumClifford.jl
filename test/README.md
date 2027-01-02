@@ -5,7 +5,7 @@ The root test suite uses ParallelTestRunner. Run commands from the package root.
 The standard selectors are:
 
 - `general`, including QEC, Oscar, and Python-decoder tests
-- `slow`
+- `slow`, including `slow/ecc/oscar` on supported hosts
 - `jet`
 - `KernelAbstractions/CUDA`
 - `KernelAbstractions/ROCm`
