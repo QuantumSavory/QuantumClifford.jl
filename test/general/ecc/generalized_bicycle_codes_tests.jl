@@ -191,7 +191,7 @@
         @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 6
         @test stab_looks_good(stab, remove_redundant_rows=true) == true
 
-        # [[126, 12, 10]]
+        # [[126, 12, 10]] has its distance checked in slow/ecc.
         l = 63
         a = 1 + t^7 + t^8
         b = 1 + t^37 + t^43
@@ -211,7 +211,7 @@
         # shift of the first block and an exchange of the blocks, respectively.
         distances = Dict(
             18 => 4, 24 => 4, 36 => 6, 42 => 4, 48 => 8, 54 => 8, 56 => 8,
-            60 => 6, 66 => 10, 70 => 8, 72 => 10, 78 => 10, 84 => 6,
+            60 => 6, 66 => 10, 70 => 8, 72 => 10, 78 => 10, 84 => 6, 90 => 8,
         )
         table_v = [
             (12 , 4 , 1 + y    + y^2 , 1 + y + y^2 , 6),

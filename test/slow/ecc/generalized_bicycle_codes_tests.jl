@@ -3,7 +3,13 @@
     using HiGHS
     using JuMP
     using QuantumClifford.ECC.QECCore: code_k, code_n, distance, rate
-    using QuantumClifford.ECC: generalized_bicycle_code_as_2bga, code_k, code_n, DistanceMIPAlgorithm
+    using QuantumClifford.ECC: generalized_bicycle_code_as_2bga, code_k, code_n, DistanceMIPAlgorithm, GeneralizedBicycle
+
+    @testset "[[126, 12, 10]] from Table I of arXiv:2502.19406" begin
+        R, t = polynomial_ring(GF(2), :t)
+        c = GeneralizedBicycle(1 + t^7 + t^8, 1 + t^37 + t^43, 63)
+        @test distance(c, DistanceMIPAlgorithm(solver=HiGHS)) == 10
+    end
 
     @testset "generalized bicycle codes from arXiv:2203.17216" begin
         # codes taken from https://github.com/QEC-pages/GB-codes
