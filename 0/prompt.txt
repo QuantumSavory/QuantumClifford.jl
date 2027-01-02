@@ -1,0 +1,1 @@
+Can we do the same simplification for the QECCore test runner and get rid of its OSCAR_ONLY_TESTS list as well?
