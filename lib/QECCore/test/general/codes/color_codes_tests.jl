@@ -1,4 +1,4 @@
-@testitem "ECC Color Codes" begin
+@testset "ECC Color Codes" begin
     using QECCore
     using Test
     using Hecke

@@ -1,4 +1,4 @@
-@testitem "Quantum Reed-Muller" begin
+@testset "Quantum Reed-Muller" begin
     using Test
     using Nemo: rref, matrix, GF
     using QECCore.LinearAlgebra

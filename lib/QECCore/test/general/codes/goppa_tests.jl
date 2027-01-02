@@ -1,4 +1,4 @@
-@testitem "ECC Goppa" begin
+@testset "ECC Goppa" begin
     using Random
     using QECCore
     using LinearAlgebra

@@ -1,4 +1,4 @@
-@testitem "Gallager LDPC code" begin
+@testset "Gallager LDPC code" begin
     using LinearAlgebra
     using QECCore
     using QECCore: generator

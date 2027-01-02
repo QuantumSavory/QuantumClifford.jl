@@ -1,4 +1,4 @@
-@testitem "Surface" begin
+@testset "Surface" begin
     using Test
     using QECCore
 

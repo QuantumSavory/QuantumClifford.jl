@@ -1,4 +1,4 @@
-@testitem "[[8p, 4p − 2, 3]] Delfosse-Reichardt Generalized [[8,2,3]] codes" begin
+@testset "[[8p, 4p − 2, 3]] Delfosse-Reichardt Generalized [[8,2,3]] codes" begin
 
     using JuMP
     using HiGHS

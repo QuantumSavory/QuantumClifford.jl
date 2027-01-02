@@ -1,4 +1,4 @@
-@testitem "ECC Hamming" begin
+@testset "ECC Hamming" begin
 
     using QECCore.LinearAlgebra
     using QECCore

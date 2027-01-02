@@ -1,4 +1,4 @@
-@testitem "Random Tillich-Zemor column weights" begin
+@testset "Random Tillich-Zemor column weights" begin
     using Random: MersenneTwister
     using QECCore: _create_matrix_M_random
 
@@ -22,7 +22,7 @@
     @test all(p -> abs(p - 0.75) < 0.05, counts ./ samples)
 end
 
-@testitem "Quantum Tillich-Zemor" begin
+@testset "Quantum Tillich-Zemor" begin
 
     using QuantumClifford
     using QuantumClifford: stab_looks_good

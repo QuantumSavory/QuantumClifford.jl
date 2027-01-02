@@ -1,4 +1,4 @@
-@testitem "Toric" begin
+@testset "Toric" begin
     using Test
     using QECCore
 

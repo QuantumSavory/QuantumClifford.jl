@@ -1,4 +1,4 @@
-@testitem "RepCode" begin
+@testset "RepCode" begin
     using Test
     using QECCore
 

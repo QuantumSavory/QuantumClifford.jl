@@ -1,4 +1,4 @@
-@testitem "ECC BCH" begin
+@testset "ECC BCH" begin
     using LinearAlgebra
     using Nemo: matrix, finite_field, GF, minpoly, degree, defining_polynomial, is_irreducible
     using QECCore: BCH, code_k, generator_polynomial, parity_matrix
