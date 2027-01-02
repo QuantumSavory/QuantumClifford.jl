@@ -1,7 +1,7 @@
 @testset "LDPC decoders support concurrent reuse" begin
     import LDPCDecoders
     using Random: Xoshiro, rand
-    using QuantumClifford.ECC: BeliefPropDecoder, BitFlipDecoder, Steane7, decode
+    using QuantumClifford.ECC: BeliefPropDecoder, BitFlipDecoder, Steane7, batchdecode, decode
 
     syndromes = [rand(Xoshiro(i), Bool, 6) for i in 1:32]
     for decoder_type in (BeliefPropDecoder, BitFlipDecoder)
@@ -13,5 +13,13 @@
         end
         @test all(results[repetition, i] == expected[i]
                   for repetition in axes(results, 1), i in eachindex(syndromes))
+
+        batch = stack(syndromes; dims=1)
+        guesses = stack(expected; dims=1)
+        @test_throws ArgumentError batchdecode(decoder, batch[:, 1:end-1])
+        empty_batch = batchdecode(decoder, batch[1:0, :])
+        @test empty_batch isa BitMatrix && size(empty_batch) == (0, 14)
+        batches = [Threads.@spawn batchdecode(decoder, batch) for _ in 1:32]
+        @test all(task -> fetch(task) == guesses, batches)
     end
 end

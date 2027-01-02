@@ -3,6 +3,34 @@
     using Random, InteractiveUtils
     n = Threads.nthreads()
     allocated(f::F) where {F} = @allocations f()
+    @testset "LDPC batch decoding" begin
+        import LDPCDecoders
+        using QuantumClifford.ECC: BeliefPropDecoder, BitFlipDecoder, Steane7, batchdecode, parity_matrix_x
+
+        function check_batch(decoder, backend, shots)
+            syndromes = zeros(Bool, shots, 6)
+            # Steane has identical X and Z checks. Measure the dependency's cost
+            # on the same zero syndrome, independent of its version and iteration count.
+            row = @view syndromes[1, 1:3]
+            single() = LDPCDecoders.decode!(backend, row)
+            output() = falses(shots, 14)
+            batch() = batchdecode(decoder, syndromes)
+            for f in (single, output, batch)
+                f()
+                allocated(f)
+            end
+            @test allocated(batch) <= allocated(output) + 2shots * allocated(single)
+        end
+        code = Steane7()
+        for (decoder, backend) in ((BeliefPropDecoder, LDPCDecoders.BeliefPropagationDecoder),
+                                   (BitFlipDecoder, LDPCDecoders.BitFlipDecoder))
+            d = decoder(code; errorrate=0.1, maxiter=1)
+            b = backend(parity_matrix_x(code), 0.1, 1)
+            for shots in (8, 128)
+                check_batch(d, b, shots)
+            end
+        end
+    end
     @testset "apply! mul_left! canonicalize!" begin
         p1 = random_pauli(500)
         p2 = random_pauli(500)
